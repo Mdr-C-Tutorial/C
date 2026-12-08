@@ -1,11 +1,11 @@
 # 《Modern C》（第 3 版 · C23）XeLaTeX 独立 PDF 排版本
 
-本目录包含将 `docs/教程/ModernC/*.md` 译稿与 `docs/images/ModernC/tikz/fig_*.tex` 全部 26 份 TikZ 矢量插图源码自动编译为独立 PDF 图书的 XeLaTeX 模板。
+本目录包含将 `docs/教程/ModernC/*.md` 译稿与 `docs/images/ModernC/tikz/fig_*.tex` 全部 26 份 TikZ 矢量插图源码自动编译为独立 PDF 图书的 XeLaTeX 模板，采用贴近原书 *Modern C* 的朴素学术书刊风格（纯白底扉页、宽边距单面、黑白灰极简细线、类 K&R 粗斜体代码排版）。
 
 ## 目录结构
 
-- `preamble.tex`：统一导言区（`ctexbook`、A4 五号字、与 TikZ 一致的配色体系、`fvextra` 代码高亮、`tcolorbox` 教学框、Unicode 字符映射、`hyperref` 书签与交叉链接）。
-- `cover.tex`：TikZ 矢量封面页与版权/许可说明页。
+- `preamble.tex`：学术书刊导言区（`ctexbook` A4 宽边距五号字、正文思源宋体 + `TeX Gyre Pagella`、标题思源黑体 + `TeX Gyre Heros`、等宽 `Inconsolatazi4`、锐角黑白灰 `tcolorbox`、`fvextra` 代码行号、Unicode 字符映射、`hyperref` 书签与隐色可点击交叉链接）。
+- `cover.tex`：纯排版白底扉页与无框版权/许可说明页。
 - `build/`（已被 `.gitignore` 忽略）：自动生成的矢量插图 PDF、章节 `.tex`、编译中间文件及最终产物 `ModernC_zh.pdf`。
 
 ## 构建方式
@@ -13,8 +13,8 @@
 ### 依赖
 
 - Python 3.10+（仅用标准库即可运行；额外导出 SVG/PNG 才需 `pymupdf`）
-- TeX 发行版（需含 `xelatex`、`ctexbook`、`notocjksc`、`tcolorbox`、`fvextra`、`booktabs`、`longtable`、`tikz`、`ulem`、`needspace`、`hyperref`、`bookmark`）
-- 字体：思源黑体（`notocjksc` 静态 OpenType `NotoSansCJKsc-Regular.otf` / `NotoSansCJKsc-Bold.otf`，缺失时回落 `Microsoft YaHei`）、`Segoe UI`、`Consolas`、`Malgun Gothic`、`Segoe UI Symbol`
+- TeX 发行版（需含 `xelatex`、`ctexbook`、`notocjksc`、`tex-gyre`、`inconsolata`、`tcolorbox`、`fvextra`、`booktabs`、`longtable`、`ulem`、`needspace`、`hyperref`、`bookmark`）
+- 补充字体：`KaiTi`（中文斜体/引语/注释）、`Malgun Gothic`（第 9 章 NFC 示例字符 `각`）、`Segoe UI` / `Segoe UI Symbol`
 
 ### 命令
 

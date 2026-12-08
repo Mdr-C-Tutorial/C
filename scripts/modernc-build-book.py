@@ -23,17 +23,17 @@ CHAPS_TEX_DIR = BUILD_DIR / "chapters"
 # 严格按照目录顺序编排（30 篇）
 BOOK_ORDER: list[tuple[str, str, dict]] = [
     ("前言", "front", {"tag": "PREFACE", "title": "前言"}),
-    ("00_邂逅", "level", {"num": 0, "zh": "邂逅", "en": "ENCOUNTER"}),
+    ("00_邂逅", "level", {"num": 0, "zh": "邂逅", "en": "Encounter"}),
     ("01_入门", "chapter", {"num": 1}),
     ("02_程序的基本结构", "chapter", {"num": 2}),
-    ("Level1_相识", "level", {"num": 1, "zh": "相识", "en": "ACQUAINTANCE"}),
+    ("Level1_相识", "level", {"num": 1, "zh": "相识", "en": "Acquaintance"}),
     ("03_一切都与控制有关", "chapter", {"num": 3}),
     ("04_表达计算", "chapter", {"num": 4}),
     ("05_基本值与数据", "chapter", {"num": 5}),
     ("06_派生数据类型", "chapter", {"num": 6}),
     ("07_函数", "chapter", {"num": 7}),
     ("08_C库函数", "chapter", {"num": 8}),
-    ("Level2_相知", "level", {"num": 2, "zh": "相知", "en": "COGNITION"}),
+    ("Level2_相知", "level", {"num": 2, "zh": "相知", "en": "Cognition"}),
     ("09_风格", "chapter", {"num": 9}),
     ("10_组织与文档", "chapter", {"num": 10}),
     ("11_指针", "chapter", {"num": 11}),
@@ -41,7 +41,7 @@ BOOK_ORDER: list[tuple[str, str, dict]] = [
     ("13_存储", "chapter", {"num": 13}),
     ("14_进阶处理与输入输出", "chapter", {"num": 14}),
     ("15_程序故障", "chapter", {"num": 15}),
-    ("Level3_深入", "level", {"num": 3, "zh": "深入", "en": "EXPERIENCE"}),
+    ("Level3_深入", "level", {"num": 3, "zh": "深入", "en": "Experience"}),
     ("16_性能", "chapter", {"num": 16}),
     ("17_类函数宏", "chapter", {"num": 17}),
     ("18_类型泛型编程", "chapter", {"num": 18}),
@@ -202,7 +202,7 @@ def highlight_c_lines(lines: list[str]) -> list[str]:
                 line,
             )
             if m_pp:
-                parts.append(rf"\smac{{{esc_verb(m_pp.group(1))}}}")
+                parts.append(rf"\skw{{{esc_verb(m_pp.group(1))}}}")
                 pos = len(m_pp.group(1))
                 # #include <...> 中的尖括号路径
                 if "include" in m_pp.group(1) or "embed" in m_pp.group(1):
@@ -374,7 +374,7 @@ def esc_tex_code(s: str) -> str:
     out: list[str] = []
     for ch in s:
         if ch == "\\":
-            out.append(r"\textbackslash{}\allowbreak ")
+            out.append(r"\textbackslash{}")
         elif ch == "{":
             out.append(r"\{")
         elif ch == "}":
@@ -539,11 +539,11 @@ def split_pipe_row(line: str) -> list[str]:
     in_math = False
     while i < n:
         ch = s[i]
+        if ch == "\\" and i + 1 < n and s[i + 1] == "|":
+            buf.append("|")
+            i += 2
+            continue
         if ch == "\\" and i + 1 < n and in_code_ticks == 0:
-            if s[i + 1] == "|":
-                buf.append("|")
-                i += 2
-                continue
             buf.append(ch)
             buf.append(s[i + 1])
             i += 2
@@ -649,6 +649,7 @@ class ChapterConverter:
         self.footnotes: dict[str, str] = {}
         self.deferred_footnotes: list[str] = []
         self.box_depth = 0
+        self.in_listing = False
         self.in_table = False
         self.used_footnotes: set[str] = set()
         self._extract_footnotes()
@@ -810,7 +811,7 @@ class ChapterConverter:
                             out.append(lbl_tex)
                     else:
                         self.stats.external_doc_links += 1
-                        out.append(rf"\textcolor{{McNavy}}{{{lbl_tex}}}")
+                        out.append(lbl_tex)
                     i = end_idx
                     continue
 
@@ -1022,7 +1023,7 @@ class ChapterConverter:
 
             # 水平分隔线
             if re.match(r"^(?:---+|\*\*\*+)$", stripped):
-                out.append(r"\par\vspace{4pt}{\noindent\color{McRule}\hrule height 0.4pt}\par\vspace{4pt}" + "\n")
+                out.append(r"\par\vspace{6pt}{\noindent\color{RuleLight}\hrule height 0.4pt}\par\vspace{6pt}" + "\n")
                 i += 1
                 continue
 
@@ -1032,6 +1033,8 @@ class ChapterConverter:
                 if env != "code-group":
                     out.append(rf"\end{{{env}}}" + "\n")
                     self.box_depth = max(0, self.box_depth - 1)
+                    if env == "mclistingbox":
+                        self.in_listing = False
                     out.append(self.flush_deferred_footnotes())
                 i += 1
                 continue
@@ -1067,6 +1070,8 @@ class ChapterConverter:
                 out.append(rf"\begin{{{env}}}[{{{opt}}}]" + "\n")
                 box_stack.append(env)
                 self.box_depth += 1
+                if env == "mclistingbox":
+                    self.in_listing = True
                 i += 1
                 continue
 
@@ -1370,23 +1375,24 @@ class ChapterConverter:
 
         if lang in ("c", "h", "cpp"):
             body = highlight_c_lines(code_lines)
-            env = "mccode"
+            env = "mccodebare" if self.in_listing else "mccode"
         elif lang in ("asm", "s", "assembly"):
             body = highlight_asm_lines(code_lines)
-            env = "mccode"
+            env = "mccodebare" if self.in_listing else "mccode"
         elif lang in ("console", "ansi", "sh", "bash", "shell"):
             body = [esc_verb(ANSI_ESC_RE.sub("", l)) for l in code_lines]
-            env = "mcout"
+            env = "mccodebare" if self.in_listing else "mcout"
         else:
             body = [esc_verb(ANSI_ESC_RE.sub("", l)) for l in code_lines]
-            env = "mcout" if tab_title == "终端" else "mccode"
+            env = "mccodebare" if self.in_listing else ("mcout" if tab_title == "终端" else "mccode")
 
         opts: list[str] = []
         if line_nums:
-            opts.extend(["numbers=left", f"firstnumber={first_num}", "numbersep=6pt", "xleftmargin=20pt"])
-        # 对超宽行（>88 字符）略微缩小字号，减少不必要的软折行
+            margin_l = "18pt" if self.in_listing else "22pt"
+            opts.extend(["numbers=left", f"firstnumber={first_num}", "numbersep=6pt", f"xleftmargin={margin_l}"])
+        # 宽边距版心 14.8cm + Inconsolata：>80 字符时略缩小字号减少折行
         max_len = max((len(l) for l in code_lines), default=0)
-        if max_len > 92:
+        if max_len > 82:
             opts.append(r"fontsize=\scriptsize")
         opt_str = f"[{', '.join(opts)}]" if opts else ""
 
@@ -1451,19 +1457,22 @@ class ChapterConverter:
         ]
         self.in_table = False
 
-        # 判断排版模式：超长表 (>28 行) 用 longtable（配 \needspace 防页底分页死循环）；其余整表用 tabular + adjustbox
+        # 判断排版模式：超长表 (>28 行) 用 longtable（配 \needspace 防页底分页死循环）；其余整表用纯黑白 booktabs 三线表
         use_long = len(rows) > 28 and self.box_depth == 0
-        # A4 减去左右边距=17.3cm≈490pt，留出 tabcolsep
-        tabcolsep_pt = 3.2 if ncols >= 7 else 4.8
-        usable_pt = 468.0 - 2.0 * ncols * tabcolsep_pt
+        # A4 左右边距 3.1cm -> 版心 14.8cm ≈ 419.5pt
+        tabcolsep_pt = 2.8 if ncols >= 7 else 4.5
+        usable_pt = 414.0 - 2.0 * ncols * tabcolsep_pt
         if self.box_depth > 0:
-            usable_pt -= 28.0
+            usable_pt -= 22.0
+
+        use_spread = not use_long and total_w <= 60.0 and ncols <= 7
 
         def make_colspec() -> str:
-            if not use_long and (total_w <= 66.0 or ncols >= 8):
+            if not use_long and ncols >= 8:
                 return "@{}" + "".join(aligns) + "@{}"
-            # 比例分配并保底最小宽度
-            min_w = 24.0 if ncols >= 6 else 34.0
+            if use_spread:
+                return r"@{\extracolsep{\fill}}" + "".join(aligns) + "@{}"
+            min_w = 22.0 if ncols >= 6 else 30.0
             raw = [max(min_w, usable_pt * (w / total_w)) for w in col_w]
             scale = usable_pt / sum(raw)
             widths = [w * scale for w in raw]
@@ -1476,44 +1485,54 @@ class ChapterConverter:
         cap_tex = ""
         if caption_md:
             if re.match(r"^\*\*.*\*\*$", caption_md) and caption_md.count("**") == 2:
-                cap_tex = rf"{{\noindent\small\sffamily\bfseries\color{{McNavy}}{self.render_inline(caption_md[2:-2].strip(), plain_code=True)}\par}}"
+                cap_tex = rf"{{\noindent\footnotesize\sffamily\bfseries\color{{InkBlack}}{self.render_inline(caption_md[2:-2].strip(), plain_code=True)}\par}}"
             else:
-                cap_tex = rf"{{\noindent\small\color{{McInk}}{self.render_inline(caption_md, plain_code=True)}\par}}"
+                cap_tex = rf"{{\noindent\footnotesize\rmfamily\color{{InkDark}}{self.render_inline(caption_md, plain_code=True)}\par}}"
 
         out = ["\n\\begingroup\n", f"{fontsize}\n", f"\\setlength{{\\tabcolsep}}{{{tabcolsep_pt}pt}}\n"]
         if use_long:
             out.append("\\needspace{12\\baselineskip}\n")
             if cap_tex:
-                out.append(f"\\par\\vspace{{6pt}}{cap_tex}\\nopagebreak\\vspace{{2pt}}\\nopagebreak\n")
+                out.append(f"\\par\\vspace{{8pt}}{cap_tex}\\nopagebreak\\vspace{{3pt}}\\nopagebreak\n")
             out.append(f"\\begin{{longtable}}{{{colspec}}}\n")
             out.append("\\toprule\n")
-            out.append(f"\\rowcolor{{McBlueBg}} {hdr_tex} \\\\\n")
+            out.append(f"{hdr_tex} \\\\\n")
             out.append("\\midrule\n\\endfirsthead\n")
             out.append("\\toprule\n")
-            out.append(f"\\rowcolor{{McBlueBg}} {hdr_tex} \\\\\n")
+            out.append(f"{hdr_tex} \\\\\n")
             out.append("\\midrule\n\\endhead\n")
             out.append("\\midrule\n")
-            out.append(f"\\multicolumn{{{ncols}}}{{r}}{{\\scriptsize\\color{{McMuted}}（续下页）}} \\\\\n")
+            out.append(f"\\multicolumn{{{ncols}}}{{r}}{{\\scriptsize\\color{{InkLight}}（续下页）}} \\\\\n")
             out.append("\\endfoot\n\\bottomrule\n\\endlastfoot\n")
-            for ridx, rt in enumerate(body_tex_rows):
-                tint = r"\rowcolor{McRowTint} " if ridx % 2 == 1 else ""
-                out.append(f"{tint}{rt} \\\\\n")
+            for rt in body_tex_rows:
+                out.append(f"{rt} \\\\\n")
             out.append("\\end{longtable}\n")
         else:
-            out.append("\\par\\vspace{6pt}\\noindent\\begin{minipage}{\\linewidth}\n")
+            out.append("\\par\\vspace{9pt}\\noindent\\begin{minipage}{\\linewidth}\n")
             if cap_tex:
-                out.append(f"{cap_tex}\\vspace{{3pt}}\n")
+                out.append(f"{cap_tex}\\vspace{{4pt}}\n")
             out.append("\\centering\n")
-            out.append("\\begin{adjustbox}{max width=\\linewidth}\n")
-            out.append(f"\\begin{{tabular}}{{{colspec}}}\n")
-            out.append("\\toprule\n")
-            out.append(f"\\rowcolor{{McBlueBg}} {hdr_tex} \\\\\n")
-            out.append("\\midrule\n")
-            for ridx, rt in enumerate(body_tex_rows):
-                tint = r"\rowcolor{McRowTint} " if ridx % 2 == 1 else ""
-                out.append(f"{tint}{rt} \\\\\n")
-            out.append("\\bottomrule\n\\end{tabular}\n")
-            out.append("\\end{adjustbox}\n\\end{minipage}\\par\\vspace{6pt}\n")
+            if use_spread:
+                out.append("\\begin{adjustbox}{max width=\\linewidth}\n")
+                out.append(f"\\begin{{tabular*}}{{\\linewidth}}{{{colspec}}}\n")
+                out.append("\\toprule\n")
+                out.append(f"{hdr_tex} \\\\\n")
+                out.append("\\midrule\n")
+                for rt in body_tex_rows:
+                    out.append(f"{rt} \\\\\n")
+                out.append("\\bottomrule\n\\end{tabular*}\n")
+                out.append("\\end{adjustbox}\n")
+            else:
+                out.append("\\begin{adjustbox}{max width=\\linewidth}\n")
+                out.append(f"\\begin{{tabular}}{{{colspec}}}\n")
+                out.append("\\toprule\n")
+                out.append(f"{hdr_tex} \\\\\n")
+                out.append("\\midrule\n")
+                for rt in body_tex_rows:
+                    out.append(f"{rt} \\\\\n")
+                out.append("\\bottomrule\n\\end{tabular}\n")
+                out.append("\\end{adjustbox}\n")
+            out.append("\\end{minipage}\\par\\vspace{9pt}\n")
         out.append("\\endgroup\n\n")
         return "".join(out)
 
@@ -1552,40 +1571,40 @@ class ChapterConverter:
                 ltex = self.render_inline(label_md, plain_code=True)
                 btex = self.render_inline(self._join_cjk_lines(body_lines), plain_code=True)
                 if tlbl:
-                    head = rf"\hyperref[{tlbl}]{{\textcolor{{McTeal}}{{\bfseries\sffamily {ltex}}}}}"
-                    pg = rf"\hyperref[{tlbl}]{{\scriptsize\sffamily\color{{McMuted}}p.\,\pageref*{{{tlbl}}}}}"
+                    head = rf"\hyperref[{tlbl}]{{\footnotesize\sffamily\bfseries\color{{InkBlack}}{ltex}}}"
+                    pg = rf"\hyperref[{tlbl}]{{\footnotesize\rmfamily\color{{InkLight}}\pageref*{{{tlbl}}}}}"
                 else:
                     self.stats.unresolved_links.append((self.stem, url))
-                    head = rf"\textcolor{{McTeal}}{{\bfseries\sffamily {ltex}}}"
+                    head = rf"{{\footnotesize\sffamily\bfseries\color{{InkBlack}}{ltex}}}"
                     pg = ""
                 out.append(
-                    "\\noindent\\begingroup\\small"
-                    "\\setlength{\\fboxsep}{3.5pt}"
-                    "\\colorbox{McTealBg}{\\parbox{\\dimexpr\\linewidth-7pt\\relax}{"
-                    f"{head}\\hfill {pg}\\\\[1pt]{btex}"
-                    "}}\\endgroup\\par\\vspace{2.5pt}\n"
+                    "\\noindent\\begin{minipage}{\\linewidth}\\small\n"
+                    f"  {head}\\hfill {pg}\\\\[1pt]\n"
+                    f"  \\color{{InkDark}}{btex}\\\\[2.5pt]\n"
+                    "  {\\color{RuleLight}\\hrule height 0.25pt}\n"
+                    "\\end{minipage}\\par\\vspace{3.5pt}\n"
                 )
                 continue
             i += 1
         return "".join(out)
 
     def _convert_bib(self) -> str:
-        """参考文献：悬挂缩进条目 + 精确锚点。"""
+        """参考文献：经典学术悬挂缩进条目（无色块符号）+ 精确锚点。"""
         out = [self._emit_chapter_header("参考文献")]
-        out.append(r"\begin{itemize}[leftmargin=1.6em, itemsep=4.5pt, label=\textcolor{McCrimson}{\tiny$\blacksquare$}]" + "\n")
+        out.append("\\begingroup\\setlength{\\parindent}{0pt}\\small\n")
         for ln in self.lines:
             s = ln.strip()
             if s.startswith("- "):
-                out.append(rf"  \item \small {self.render_inline(s[2:].strip())}" + "\n")
-        out.append("\\end{itemize}\n")
+                out.append(rf"\noindent\hangindent=1.8em\hangafter=1 {self.render_inline(s[2:].strip())}\par\vspace{{5pt}}" + "\n")
+        out.append("\\endgroup\n")
         return "".join(out)
 
     def _convert_index(self) -> str:
-        """索引：紧凑双栏，页码自动解析为中文 PDF 实际页码并去重。"""
+        """索引：经典双栏黑白学术索引，页码自动解析为中文 PDF 实际页码并去重。"""
         out = [self._emit_chapter_header("索引")]
         out.append(
-            "{\\small\\color{McSlate}本索引条目与原书第 3 版保持一致；条目后的数字已自动映射为本中文 PDF 的\\textbf{实际页码}"
-            "（同一小节内的重复引用已去重），点击页码可直接跳转至对应章节。}\\par\\vspace{0.5em}\n"
+            "{\\noindent\\footnotesize\\color{InkMuted}本索引条目与原书第 3 版保持一致；条目后的数字为本中文 PDF 的实际页码"
+            "（同一页内的重复引用已去重），点击页码可跳转至对应章节。}\\par\\vspace{0.6em}\n"
         )
         out.append("\\setlength{\\columnsep}{16pt}\n")
         out.append("\\begin{multicols}{2}\n\\raggedright\\scriptsize\n")
@@ -1699,21 +1718,19 @@ def generate_tex(reg: AnchorRegistry | None = None) -> tuple[BuildStats, AnchorR
         "\\begin{document}\n\n"
         "\\frontmatter\n"
         "\\input{cover}\n\n"
-        "% ==================== 目录（紧凑双栏） ====================\n"
+        "% ==================== 目录（单栏学术目录） ====================\n"
         "\\clearpage\n"
         "\\thispagestyle{plain}\n"
         "\\phantomsection\n"
         "\\label{mc:toc}\n"
         "\\pdfbookmark[0]{目录}{mc:toc}\n"
         "\\markboth{目录}{}\n"
-        "{\\noindent\\LARGE\\bfseries\\sffamily\\color{McNavy}目\\quad 录\\par}\n"
-        "\\vspace{0.25em}{\\noindent\\color{McNavy}\\hrule height 1.2pt\\par}\\vspace{0.6em}\n"
-        "\\setlength{\\columnsep}{16pt}\n"
-        "\\begin{multicols}{2}\n"
-        "  \\makeatletter\n"
-        "  \\@starttoc{toc}\n"
-        "  \\makeatother\n"
-        "\\end{multicols}\n"
+        "\\vspace*{1.1cm}\n"
+        "{\\noindent\\fontsize{20}{27}\\selectfont\\sffamily\\bfseries\\color{InkBlack}目\\quad 录\\par}\n"
+        "\\vspace{0.65em}{\\noindent\\color{RuleDark}\\hrule height 0.65pt\\par}\\vspace{1.0em}\n"
+        "\\makeatletter\n"
+        "\\@starttoc{toc}\n"
+        "\\makeatother\n"
         "\\clearpage\n\n"
         "\\pagestyle{fancy}\n"
         + "\n".join(inc_front) + "\n\n"
