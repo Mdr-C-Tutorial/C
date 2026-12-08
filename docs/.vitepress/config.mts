@@ -182,9 +182,9 @@ export default withPwa(
       registerType: "autoUpdate",
       injectRegister: "script-defer",
       includeAssets: ["favicon.svg"],
-      workbox: {
+      maximumFileSizeToCacheInBytes: 16777216,
+      generateSW: {
         globPatterns: ["**/*.{css,js,woff2}"],
-        maximumFileSizeToCacheInBytes: 16777216,
       },
       experimental: {
         includeAllowlist: true,

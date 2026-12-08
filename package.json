@@ -9,11 +9,13 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.5",
+    "@vite-pwa/workbox-window": "8.0.13",
     "eslint": "^10.13.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.7",
     "eslint-plugin-vue": "^10.12.0",
     "globals": "^17.13.0",
+    "magicast": "0.5.0",
     "markdown-it": "^15.0.3",
     "markdown-it-footnote": "^4.0.0",
     "prettier": "^3.9.10",
@@ -30,7 +32,9 @@
     "format:check": "prettier . --check",
     "mdr:compile": "node code/项目/Mdr_Lang/compiler/cli.mjs",
     "mdr:test": "node --test code/项目/Mdr_Lang/compiler/tests/smoke.mjs",
-    "modernc:takeaways": "node scripts/modernc-takeaways.mjs"
+    "modernc:takeaways": "node scripts/modernc-takeaways.mjs",
+    "modernc:verify-code": "node scripts/modernc-verify-code.mjs",
+    "modernc:book": "python scripts/modernc-build-book.py"
   },
   "dependencies": {
     "@braintree/sanitize-url": "^7.1.2",
@@ -39,7 +43,7 @@
     "@gentorial/engine-vitepress": "^0.2.1",
     "@gentorial/runtime-vue": "^0.4.0",
     "@gentorial/theme-default": "^0.2.3",
-    "@vite-pwa/vitepress": "^2.0.1",
+    "@vite-pwa/vitepress": "^2.0.6",
     "cytoscape": "^3.34.4",
     "cytoscape-cose-bilkent": "^4.1.0",
     "dayjs": "^1.11.23",
