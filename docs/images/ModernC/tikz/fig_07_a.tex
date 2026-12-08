@@ -1,0 +1,53 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{modernc_style}
+\tikzset{
+  memcell/.style={
+    draw=McBorder, line width=0.55pt, fill=white,
+    minimum height=0.58cm, inner sep=2.5pt,
+    font=\ttfamily\scriptsize, text=McInk, anchor=west,
+  },
+  memdots/.style={
+    draw=McSoftBorder, line width=0.45pt, dashed, fill=McBoxFill,
+    minimum height=0.58cm, inner sep=2pt,
+    font=\scriptsize, text=McMuted, anchor=west,
+  },
+  strbox/.style={
+    draw=McSoftBorder, line width=0.5pt, fill=McBoxFill,
+    minimum height=0.48cm, inner xsep=5pt, inner ysep=2pt,
+    font=\ttfamily\scriptsize, text=McStr,
+  },
+  idx/.style={
+    font=\ttfamily\fontsize{6.8}{8}\selectfont, text=McMuted, inner sep=1pt,
+  },
+  objlbl/.style={
+    font=\ttfamily\scriptsize\bfseries, text=McIdent, anchor=east, inner sep=2pt,
+  },
+  ptrarr/.style={
+    -{Stealth[length=4.2pt, width=3.2pt]}, line width=0.7pt, color=McBorder,
+  },
+}
+\begin{document}
+\begin{tikzpicture}[mc canvas]
+  \node[objlbl] at (-0.24, 0) {argv};
+  \node[memcell, minimum width=2.10cm] (a0) at (0, 0) {\ckw{char}*};
+  \node[idx, above=1.5pt of a0] {[0]};
+  \node[strbox, below=0.55cm of a0] (s0) {"./heron"};
+  \draw[ptrarr] (a0.south) -- (s0.north);
+
+  \node[memcell, minimum width=2.10cm] (a1) at (2.10, 0) {\ckw{char}*};
+  \node[idx, above=1.5pt of a1] {[1]};
+  \node[strbox, below=0.55cm of a1] (s1) {"0.785"};
+  \draw[ptrarr] (a1.south) -- (s1.north);
+
+  \node[memdots, minimum width=1.65cm] (ad) at (4.20, 0) {$\cdots$};
+  \node[font=\scriptsize, text=McMuted, below=0.66cm of ad] {$\cdots$};
+
+  \node[memcell, minimum width=2.10cm] (an) at (5.85, 0) {\ckw{char}*};
+  \node[idx, above=1.5pt of an] {[argc]};
+  \coordinate (xpt) at ([yshift=-0.74cm]an.south);
+  \draw[ptrarr] (an.south) -- ([yshift=0.14cm]xpt);
+  \draw[McWarnRed, line width=1.15pt, line cap=round]
+    ([shift={(-0.12,-0.12)}]xpt) -- ([shift={(0.12,0.12)}]xpt)
+    ([shift={(-0.12,0.12)}]xpt) -- ([shift={(0.12,-0.12)}]xpt);
+\end{tikzpicture}
+\end{document}

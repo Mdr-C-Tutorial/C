@@ -1,6 +1,6 @@
 # 《Modern C》（第 3 版 · C23）XeLaTeX 独立 PDF 排版本
 
-本目录包含将 `docs/教程/ModernC/*.md` 译稿与 `docs/images/ModernC/tikz/fig_*.tex` 全部 26 份 TikZ 矢量插图源码自动编译为独立 PDF 图书的 XeLaTeX 模板，采用贴近原书 *Modern C* 的朴素学术书刊风格（纯白底扉页、宽边距单面、黑白灰极简细线、类 K&R 粗斜体代码排版）。
+本目录包含将 `docs/教程/ModernC/*.md` 译稿与 `docs/images/ModernC/tikz/fig_*.tex` 全部 44 份 TikZ 矢量插图源码（21 幅编号图 + 23 幅行内内存/指针图）自动编译为独立 PDF 图书的 XeLaTeX 模板，采用贴近原书 *Modern C* 的朴素学术书刊风格（纯白底扉页、宽边距单面、黑白灰极简细线、类 K&R 粗斜体代码排版）。
 
 ## 目录结构
 
@@ -28,7 +28,7 @@ pnpm run modernc:book
 
 ```bash
 python scripts/modernc-build-book.py              # 增量编译插图并生成 build/ModernC_zh.pdf
-python scripts/modernc-build-book.py --force-figs # 强制重编全部 26 张 TikZ 矢量 PDF
+python scripts/modernc-build-book.py --force-figs # 强制重编全部 44 张 TikZ 矢量 PDF
 python scripts/modernc-build-book.py --tex-only   # 仅生成 .tex 源码，不调用 xelatex
 python scripts/modernc-build-book.py --passes 2   # 指定 xelatex 编译遍数（默认 3）
 ```

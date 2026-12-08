@@ -1,0 +1,57 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{modernc_style}
+\tikzset{
+  memcell/.style={
+    draw=McBorder, line width=0.55pt, fill=white,
+    minimum height=0.58cm, inner sep=2.5pt,
+    font=\ttfamily\scriptsize, text=McInk, anchor=west,
+  },
+  memdots/.style={
+    draw=McSoftBorder, line width=0.45pt, dashed, fill=McBoxFill,
+    minimum height=0.58cm, inner sep=2pt,
+    font=\scriptsize, text=McMuted, anchor=west,
+  },
+  strbox/.style={
+    draw=McSoftBorder, line width=0.5pt, fill=McBoxFill,
+    minimum height=0.48cm, inner xsep=5pt, inner ysep=2pt,
+    font=\ttfamily\scriptsize, text=McStr,
+  },
+  idx/.style={
+    font=\ttfamily\fontsize{6.8}{8}\selectfont, text=McMuted, inner sep=1pt,
+  },
+  objlbl/.style={
+    font=\ttfamily\scriptsize\bfseries, text=McIdent, anchor=east, inner sep=2pt,
+  },
+  ptrarr/.style={
+    -{Stealth[length=4.2pt, width=3.2pt]}, line width=0.7pt, color=McBorder,
+  },
+}
+\begin{document}
+\begin{tikzpicture}[mc canvas]
+  \node[objlbl] at (-0.28, 0.0) {C};
+  % 子数组 [0]
+  \node[memcell, minimum width=1.95cm] (c00) at (0.14, 0.0) {\ckw{double}\;\ccmt{??}};
+  \node[idx, above=1.2pt of c00] (l00) {[0][0]};
+  \node[memdots, minimum width=0.95cm] (c0d) at (2.09, 0.0) {$\cdots$};
+  \node[memcell, minimum width=1.95cm] (c0n) at (3.04, 0.0) {\ckw{double}\;\ccmt{??}};
+  \node[idx, above=1.2pt of c0n] (l0n) {[0][N-1]};
+  \node[draw=McBorder, line width=0.65pt, inner xsep=4pt, inner ysep=3.5pt,
+        fit=(c00)(c0n)(l00)(l0n)] (grp0) {};
+  \node[idx, above=1.5pt of grp0, font=\ttfamily\scriptsize\bfseries, text=McInk] {[0]};
+
+  % 中间省略
+  \node[font=\small, text=McMuted] (mid) at (5.72, 0.06) {$\cdots$};
+  \draw[McSoftBorder, dashed, line width=0.45pt] (grp0.north east) -- ++(1.18, 0);
+  \draw[McSoftBorder, dashed, line width=0.45pt] (grp0.south east) -- ++(1.18, 0);
+
+  % 子数组 [M-1]
+  \node[memcell, minimum width=1.95cm] (cm0) at (6.46, 0.0) {\ckw{double}\;\ccmt{??}};
+  \node[idx, above=1.2pt of cm0] (lm0) {[M-1][0]};
+  \node[memdots, minimum width=0.95cm] (cmd) at (8.41, 0.0) {$\cdots$};
+  \node[memcell, minimum width=1.95cm] (cmn) at (9.36, 0.0) {\ckw{double}\;\ccmt{??}};
+  \node[idx, above=1.2pt of cmn] (lmn) {[M-1][N-1]};
+  \node[draw=McBorder, line width=0.65pt, inner xsep=4pt, inner ysep=3.5pt,
+        fit=(cm0)(cmn)(lm0)(lmn)] (grpm) {};
+  \node[idx, above=1.5pt of grpm, font=\ttfamily\scriptsize\bfseries, text=McInk] {[M-1]};
+\end{tikzpicture}
+\end{document}

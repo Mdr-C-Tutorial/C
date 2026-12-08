@@ -1138,7 +1138,7 @@ class ChapterConverter:
                 continue
 
             # 独立图片 ![alt](/images/ModernC/fig_XX_Y.svg) + 紧随的 **图 X.Y ...**
-            mi = re.match(r"^!\[([^\]]*)\]\(([^)]+)\)$", stripped)
+            mi = re.match(r"^!\[(.*)\]\(([^)\s]+)\)$", stripped)
             if mi:
                 alt, img_url = mi.group(1), mi.group(2)
                 cap_md = ""
@@ -1211,7 +1211,7 @@ class ChapterConverter:
                     or cs == "[[toc]]"
                     or cs.startswith(("#", "```", "$$", ":::"))
                     or re.match(r"^(?:---+|\*\*\*+)$", cs)
-                    or re.match(r"^!\[[^\]]*\]\([^)]+\)$", cs)
+                    or re.match(r"^!\[.*\]\([^)\s]+\)$", cs)
                     or re.match(r"^\s*(?:[-*+]\s+|\d+\.\s+)", cur)
                     or ("|" in cs and i + 1 < n and is_table_sep(lines[i + 1]) is not None)
                 ):
@@ -1410,10 +1410,10 @@ class ChapterConverter:
         pdf_path = FIGS_PDF_DIR / f"{fig_stem}.pdf"
         if not pdf_path.exists():
             return rf"\par\textbf{{[缺少矢量图：{esc_tex(fig_stem)}.pdf]}}\par" + "\n"
-        # 图 11 行内指针小图适当限制最大高度
-        is_inline_ptr = fig_stem.startswith("fig_11_")
-        max_h = "0.24\\textheight" if is_inline_ptr else "0.72\\textheight"
-        max_w = "0.86\\linewidth" if is_inline_ptr else "0.96\\linewidth"
+        # 未编号行内内存/指针示意图（fig_XX_a..z）保持自然紧凑比例
+        is_inline_ptr = bool(re.match(r"^fig_\d+_[a-z]$", fig_stem))
+        max_h = "0.26\\textheight" if is_inline_ptr else "0.72\\textheight"
+        max_w = "0.92\\linewidth" if is_inline_ptr else "0.96\\linewidth"
         # 使用相对路径 figs/fig_XX_Y.pdf（cwd 为 BUILD_DIR）
         out = [
             "\n\\par\\vspace{7pt}\n",

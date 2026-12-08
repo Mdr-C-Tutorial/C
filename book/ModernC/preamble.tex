@@ -392,9 +392,9 @@
 \makeatother
 
 % ---------- 行内代码与类 K&R 黑白克制代码高亮 ----------
-% 不使用 \colorbox，完整保留 xeCJK 自动中英文间距
-\newcommand{\mcinline}[1]{{\ttfamily\small #1}}
-\newcommand{\mctt}[1]{{\ttfamily #1}}
+% 不使用 \colorbox，完整保留 xeCJK 自动中英文间距；\upshape 确保在楷体“要点”中仍为正体等宽
+\newcommand{\mcinline}[1]{{\upshape\ttfamily\small #1}}
+\newcommand{\mctt}[1]{{\upshape\ttfamily #1}}
 
 % fvextra Verbatim 内部转义与纯粗斜体/灰度高亮宏（commandchars=\\\{\}）
 \newcommand{\mcbs}{\textbackslash}
@@ -508,87 +508,78 @@
   fontupper=\small\itshape\color{InkDark},
 }
 
-% 要点框（Takeaway：贴近原书的锐角细线灰白盒）
-\newtcolorbox{mctakeawaybox}[1][要点]{
-  enhanced,
-  breakable,
-  sharp corners,
-  colback=PaperTint,
-  colframe=RuleLight,
-  borderline west={1.4pt}{0pt}{RuleDark},
-  coltitle=InkBlack,
-  fonttitle=\footnotesize\sffamily\bfseries,
-  colbacktitle=PaperTint,
-  title={#1},
-  boxrule=0.45pt,
-  left=9pt, right=9pt, top=1pt, bottom=5.5pt,
-  toptitle=4.5pt, bottomtitle=1.5pt,
-  before skip=8pt, after skip=8pt,
-  before upper={\setlength{\parindent}{0pt}\setlength{\parskip}{2pt}},
-  fontupper=\small\sffamily\color{InkBlack},
+% 要点（Takeaway：经典数学定理式 AMS / TAOCP，纯白无框、无底色、无中线）
+\newenvironment{mctakeawaybox}[1][要点]{%
+  \par\addvspace{9pt plus 2.5pt minus 1.5pt}%
+  \begingroup
+  \leftskip=1.8em\rightskip=0.8em
+  \setlength{\parindent}{0pt}\setlength{\parskip}{2pt}%
+  \noindent{\small\sffamily\bfseries\color{InkBlack}#1}\hspace{0.9em}%
+  \itshape\color{InkBlack}\ignorespaces
+}{%
+  \par\endgroup
+  \addvspace{9pt plus 2.5pt minus 1.5pt}%
 }
 
-% 普通信息 / API 接口说明（上下细线，白底）
+% 普通信息 / API 接口说明（上下细线，纯白无中线）
 \newtcolorbox{mcinfobox}[1][说明]{
   enhanced,
   breakable,
   sharp corners,
   colback=white,
   colframe=white,
-  borderline north={0.55pt}{0pt}{RuleMid},
-  borderline south={0.55pt}{0pt}{RuleMid},
+  borderline north={0.5pt}{0pt}{RuleMid},
+  borderline south={0.5pt}{0pt}{RuleMid},
   coltitle=InkBlack,
   fonttitle=\footnotesize\sffamily\bfseries,
   colbacktitle=white,
-  titlerule=0.3pt,
-  titlerule style=RuleLight,
+  titlerule=0pt,
   title={#1},
   boxrule=0pt,
-  left=4pt, right=4pt, top=5pt, bottom=5pt,
-  toptitle=4pt, bottomtitle=2.5pt,
+  left=4pt, right=4pt, top=1.5pt, bottom=5pt,
+  toptitle=4.5pt, bottomtitle=1.5pt,
   before skip=8pt, after skip=8pt,
   before upper={\setlength{\parindent}{0pt}\setlength{\parskip}{2.5pt}},
   fontupper=\small,
 }
 
-% 警告 / 注意框（外层可断页，纯黑白锐角细框）
+% 警告 / 注意框（外层可断页，纯白左细黑线，无中线）
 \newtcolorbox{mcwarnbox}[1][注意]{
   enhanced,
   breakable,
   sharp corners,
   colback=white,
-  colframe=RuleMid,
-  borderline west={1.8pt}{0pt}{RuleDark},
+  colframe=white,
+  borderline west={1.4pt}{0pt}{RuleDark},
   coltitle=InkBlack,
   fonttitle=\footnotesize\sffamily\bfseries,
   colbacktitle=white,
-  titlerule=0.3pt,
-  titlerule style=RuleLight,
+  titlerule=0pt,
   title={#1},
-  boxrule=0.45pt,
-  left=9pt, right=9pt, top=5pt, bottom=5.5pt,
-  toptitle=4pt, bottomtitle=2pt,
+  boxrule=0pt,
+  left=10pt, right=6pt, top=1.5pt, bottom=3pt,
+  toptitle=2pt, bottomtitle=1pt,
   before skip=8pt, after skip=8pt,
   before upper={\setlength{\parindent}{0pt}\setlength{\parskip}{2pt}},
   fontupper=\small,
 }
 
-% 嵌套警告框（不可断页，供第 16 章 stats 框内嵌套使用）
+% 嵌套警告框（不可断页，供第 16 章 stats 框内嵌套使用，纯白无底色）
 \newtcolorbox{mcwarninner}[1][注意]{
   enhanced,
   sharp corners,
-  colback=PaperTint,
-  colframe=RuleLight,
-  borderline west={1.4pt}{0pt}{RuleDark},
+  colback=white,
+  colframe=white,
+  borderline west={1.1pt}{0pt}{RuleDark},
   coltitle=InkBlack,
   fonttitle=\footnotesize\sffamily\bfseries,
   attach title to upper={：\ },
   title={#1},
-  boxrule=0.4pt,
-  left=8pt, right=8pt, top=4pt, bottom=4pt,
+  boxrule=0pt,
+  left=8pt, right=4pt, top=2pt, bottom=2pt,
   before skip=5pt, after skip=5pt,
   before upper={\setlength{\parindent}{0pt}},
-  fontupper=\footnotesize,
+  fontupper=\footnotesize\color{InkDark},
 }
 
 % 代码清单框（经典三线算法/清单样式：顶线 + 标题 + 中细线 + 无框代码 + 底线）

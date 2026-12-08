@@ -1,0 +1,39 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{modernc_style}
+\tikzset{
+  memcell/.style={
+    draw=McBorder, line width=0.55pt, fill=white,
+    minimum height=0.58cm, inner sep=2.5pt,
+    font=\ttfamily\scriptsize, text=McInk, anchor=west,
+  },
+  memdots/.style={
+    draw=McSoftBorder, line width=0.45pt, dashed, fill=McBoxFill,
+    minimum height=0.58cm, inner sep=2pt,
+    font=\scriptsize, text=McMuted, anchor=west,
+  },
+  strbox/.style={
+    draw=McSoftBorder, line width=0.5pt, fill=McBoxFill,
+    minimum height=0.48cm, inner xsep=5pt, inner ysep=2pt,
+    font=\ttfamily\scriptsize, text=McStr,
+  },
+  idx/.style={
+    font=\ttfamily\fontsize{6.8}{8}\selectfont, text=McMuted, inner sep=1pt,
+  },
+  objlbl/.style={
+    font=\ttfamily\scriptsize\bfseries, text=McIdent, anchor=east, inner sep=2pt,
+  },
+  ptrarr/.style={
+    -{Stealth[length=4.2pt, width=3.2pt]}, line width=0.7pt, color=McBorder,
+  },
+}
+\begin{document}
+\begin{tikzpicture}[mc canvas]
+  \node[objlbl] at (-0.24, 0) {bird};
+  \foreach \i/\s in {0/magpie, 1/raven, 2/jay}{
+    \node[memcell, minimum width=3.05cm] (p\i) at (\i*3.05, 0) {\ckw{char const}*\ckw{const}};
+    \node[idx, above=1.5pt of p\i] {[\s]};
+    \node[strbox, below=0.55cm of p\i] (s\i) {"\s"};
+    \draw[ptrarr] (p\i.south) -- (s\i.north);
+  }
+\end{tikzpicture}
+\end{document}
