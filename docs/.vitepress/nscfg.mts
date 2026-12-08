@@ -2150,6 +2150,10 @@ export const Sidebar: DefaultTheme.Sidebar = {
       collapsed: true,
       items: [
         {
+          text: "相知",
+          link: "/教程/ModernC/Level2_相知",
+        },
+        {
           text: "第 9 章：风格",
           link: "/教程/ModernC/09_风格",
         },
@@ -2183,6 +2187,10 @@ export const Sidebar: DefaultTheme.Sidebar = {
       text: "第 3 级：深入",
       collapsed: true,
       items: [
+        {
+          text: "深入",
+          link: "/教程/ModernC/Level3_深入",
+        },
         {
           text: "第 16 章：性能",
           link: "/教程/ModernC/16_性能",

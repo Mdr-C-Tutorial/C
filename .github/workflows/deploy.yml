@@ -40,6 +40,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install
 
+      - name: Check Modern C takeaways sync
+        run: pnpm run modernc:takeaways -- --check
+
       - name: Build with VitePress
         run: pnpm run docs:build
         env:

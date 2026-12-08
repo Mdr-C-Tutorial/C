@@ -57,7 +57,7 @@ const headingText = (src) =>
     .trim();
 
 function extract(name) {
-  const lines = readFileSync(`${DIR}${name}.md`, "utf8").split("\n");
+  const lines = readFileSync(`${DIR}${name}.md`, "utf8").split(/\r?\n/);
   const title = lines[0].replace(/^#\s*/, "");
   const seen = new Map();
   const takeaways = [];
@@ -117,7 +117,7 @@ const result = render(SOURCES.map(extract));
 const path = `${DIR}${OUT}`;
 
 if (process.argv.includes("--check")) {
-  if (readFileSync(path, "utf8") !== result) {
+  if (readFileSync(path, "utf8").replace(/\r\n/g, "\n") !== result) {
     console.error(`${OUT} 已过期，请运行 pnpm modernc:takeaways`);
     process.exit(1);
   }
