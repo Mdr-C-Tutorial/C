@@ -5,32 +5,40 @@
   \thispagestyle{empty}
   \begingroup
   \setlength{\parindent}{0pt}
-  \vspace*{0.17\textheight}
+  \setlength{\parskip}{0pt}
+  \vspace*{0.15\textheight}
 
-  {\centering
-    {\fontsize{38}{46}\selectfont\sffamily\bfseries\color{InkBlack}Modern C\par}
-    \vspace{0.9em}
-    {\large\sffamily\color{InkDark}第 3 版\quad 中文译本\par}
-    \vspace{0.45em}
-    {\small\rmfamily\color{InkMuted}ISO/IEC 9899:2024\enspace (C23)\par}
+  {\linespread{1.0}\selectfont
+    \noindent
+    {\mctitlelight\fontsize{68}{70}\selectfont\color{InkDark}Modern}%
+    \hspace{11pt}%
+    {\special{pdf:bcontent}\special{pdf:code 2.0 w 0 j 4 M 0.0784 0.0784 0.0784 RG 1 Tr}%
+      \mctitleblack\fontsize{70}{70}\selectfont C%
+      \special{pdf:code 0 Tr}\special{pdf:econtent}}\par}
 
-    \vspace{2.2em}
-    {\color{RuleDark}\rule{0.36\linewidth}{0.55pt}\par}
-    \vspace{2.2em}
+  \vspace{14pt}
+  {\noindent\color{RuleDark}\hrule height 0.65pt\par}
+  \vspace{12pt}
 
-    {\Large\rmfamily\color{InkBlack}Jens Gustedt\par}
-    \vspace{0.55em}
-    {\small\rmfamily\itshape\color{InkMuted}
+  {\noindent\sffamily\fontsize{11.5}{16}\selectfont\color{InkDark}%
+    第\kern0.28em 3\kern0.28em 版\hspace{1.8em}中\kern0.22em 文\kern0.22em 译\kern0.22em 本\par}
+
+  \vfill
+
+  {\linespread{1.25}\selectfont
+    \noindent{\fontsize{16}{20}\selectfont\rmfamily\color{InkBlack}Jens Gustedt}\par
+    \vspace{5pt}
+    \noindent{\small\rmfamily\itshape\color{InkMuted}
       INRIA, France\\
-      ICube, Strasbourg, France\par}
+      ICube, Strasbourg, France}\par}
 
-    \vfill
+  \vspace*{0.11\textheight}
 
-    {\footnotesize\rmfamily\color{InkMuted}
-      依据 2024 年 10 月 15 日第 3 版定稿译编\\[0.35em]
-      梦猫大典（Mdr C Tutorial）\par}
-    \vspace*{0.06\textheight}
-  }
+  {\linespread{1.35}\selectfont
+    \noindent{\footnotesize\rmfamily\color{InkLight}
+      梦猫大典（Mdr C Tutorial）\\
+      Minsecrus}\par}
+  \vspace*{0.04\textheight}
   \endgroup
 \end{titlepage}
 
@@ -56,8 +64,6 @@
 {\color{RuleLight}\hrule height 0.4pt}\par
 
 {\sffamily\bfseries 许可说明：}原书电子稿（\texttt{hal-02383654v2}）两处许可标注存在差异——HAL 封面页标注为“知识共享署名—非商业性使用 4.0 国际”（CC BY-NC 4.0），而原书版权页正文标注为“知识共享署名—非商业性使用—禁止演绎 4.0 国际”（CC BY-NC-ND 4.0）。在获得原作者与出版方明确授权前，本中文译本及生成的 PDF 仅供个人学习与研究参考，请勿用于商业用途或未经授权的公开再分发。\par
-
-{\sffamily\bfseries 术语与排版：}遵照 ISO C 标准与本仓库规范，C 语言语法语境中的 \textit{object} 统一译作“对象”。全书由仓库 Markdown 译稿与 44 份独立 TikZ 矢量插图源码经 \texttt{XeLaTeX} 自动排版生成（正文思源宋体 / TeX Gyre Pagella，标题思源黑体 / TeX Gyre Heros，等宽 Inconsolata）。\par
 
 {\color{InkLight}编译日期：\today}\par
 

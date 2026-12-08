@@ -6,13 +6,13 @@
 
 \usepackage[
   a4paper,
-  top=2.8cm,
-  bottom=3.1cm,
-  left=3.1cm,
-  right=3.1cm,
+  top=2.15cm,
+  bottom=2.25cm,
+  left=2.25cm,
+  right=2.25cm,
   headheight=21pt,
-  headsep=18pt,
-  footskip=28pt
+  headsep=14pt,
+  footskip=22pt
 ]{geometry}
 
 % ---------- 字体配置 ----------
@@ -43,9 +43,13 @@
     BoldFont=NotoSansCJKsc-Bold.otf
   ]{NotoSansCJKsc-Regular.otf}
   \newCJKfontfamily\mccjkmed{NotoSansCJKsc-Medium.otf}
+  \newfontfamily\mctitlelight[LetterSpace=-3.5]{NotoSansCJKsc-Light.otf}
+  \newfontfamily\mctitleblack[LetterSpace=-1.0]{NotoSansCJKsc-Black.otf}
 }{%
   \setCJKsansfont[BoldFont=Microsoft YaHei Bold]{Microsoft YaHei}
   \newCJKfontfamily\mccjkmed{Microsoft YaHei}
+  \newfontfamily\mctitlelight{Segoe UI Light}
+  \newfontfamily\mctitleblack{Segoe UI Bold}
 }
 
 \IfFontExistsTF{texgyrepagella-regular.otf}{%
@@ -205,7 +209,7 @@
 \color{InkBlack}
 
 % ---------- 段落、行距与中文书刊版式 ----------
-\linespread{1.38}
+\linespread{1.25}
 \setlength{\parindent}{2\ccwd}
 \setlength{\parskip}{0.14em plus 0.06em minus 0.03em}
 \setlength{\emergencystretch}{2.5em}
@@ -215,6 +219,13 @@
 \widowpenalty=1000
 \clubpenalty=1000
 \allowdisplaybreaks[3]
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1.5pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{6pt plus 2pt minus 1.5pt}%
+  \setlength{\jot}{2.5pt}%
+}
 
 % ---------- 列表（克制传统项目符号） ----------
 \usepackage{enumitem}
@@ -224,11 +235,13 @@
 \setlist[itemize,3]{label=\textcolor{InkLight}{$\cdot$}}
 \setlist[enumerate,1]{label=\arabic*.}
 
-% ---------- 脚注 ----------
+% ---------- 脚注（组内紧凑行距、条目间拉开清晰间距） ----------
 \usepackage[bottom, hang]{footmisc}
-\setlength{\footnotemargin}{1.35em}
-\renewcommand{\footnoterule}{\kern-3pt\textcolor{RuleMid}{\hrule width 0.34\linewidth height 0.45pt}\kern2.6pt}
-\renewcommand{\footnotesize}{\fontsize{8.5}{11.5}\selectfont}
+\setlength{\footnotemargin}{1.2em}
+\setlength{\footnotesep}{10pt}
+\renewcommand{\footnotelayout}{\linespread{1.02}\selectfont}
+\renewcommand{\footnoterule}{\kern-3pt\textcolor{RuleMid}{\hrule width 0.34\linewidth height 0.45pt}\kern3.5pt}
+\renewcommand{\footnotesize}{\fontsize{8.5}{11.0}\selectfont}
 
 % ---------- 目录样式（单栏舒展学术目录） ----------
 \usepackage{multicol}
@@ -268,11 +281,11 @@
 \usepackage{fancyhdr}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\sffamily\color{InkMuted}\nouppercase{\leftmark}}
-\fancyhead[R]{\footnotesize\sffamily\color{InkMuted}\nouppercase{\rightmark}}
+\fancyhead[L]{\linespread{1}\selectfont\footnotesize\sffamily\color{InkMuted}\nouppercase{\leftmark}}
+\fancyhead[R]{\linespread{1}\selectfont\footnotesize\sffamily\color{InkMuted}\nouppercase{\rightmark}}
 \fancyfoot[C]{\footnotesize\rmfamily\color{InkMuted}\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
-\renewcommand{\headrule}{\hbox to\headwidth{\color{RuleLight}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\headrule}{{\color{RuleLight}\hrule height \headrulewidth width \headwidth}\vskip-\headrulewidth}
 \renewcommand{\footrulewidth}{0pt}
 
 \fancypagestyle{plain}{
@@ -293,22 +306,17 @@
 \newcommand{\mc@afterhead}{\@afterindenttrue\@afterheading}
 
 \newcommand{\mclevelbanner}[4]{%
-  % #1=级别数字(0-3) #2=中文级名 #3=英文原名 #4=label
+  % #1=级别数字(0-3) #2=中文级名 #3=保留参数(不再印英文重复行) #4=label
   \clearpage
   \thispagestyle{plain}%
   \phantomsection
   \label{#4}%
   \addcontentsline{toc}{part}{第 #1 级　#2}%
   \markboth{第 #1 级　#2}{}%
-  \vspace*{2.2cm}%
-  {\noindent\small\sffamily\color{InkMuted}第 #1 级\par}%
-  \vspace{0.35em}%
-  {\noindent\fontsize{26}{32}\selectfont\sffamily\bfseries\color{InkBlack}#2\par}%
-  \vspace{0.25em}%
-  {\noindent\normalsize\rmfamily\itshape\color{InkLight}Level #1\enspace---\enspace #3\par}%
-  \vspace{0.85em}%
-  {\noindent\color{RuleDark}\hrule height 0.6pt\par}%
-  \vspace{1.6em}%
+  \vspace*{1.8cm}%
+  {\noindent\fontsize{26}{32}\selectfont\sffamily
+    {\color{InkMuted}第 {\rmfamily #1} 级}\hspace{0.6em}{\bfseries\color{InkBlack}#2}\par}%
+  \vspace{1.4em}%
   \mc@afterhead
 }
 
@@ -320,13 +328,10 @@
   \label{#3}%
   \addcontentsline{toc}{chapter}{第 #1 章　#2}%
   \markboth{第 #1 章　#2}{}%
-  \vspace*{1.1cm}%
-  {\noindent\normalsize\sffamily\color{InkMuted}第 #1 章\par}%
-  \vspace{0.30em}%
-  {\noindent\fontsize{20}{27}\selectfont\sffamily\bfseries\color{InkBlack}#2\par}%
-  \vspace{0.65em}%
-  {\noindent\color{RuleDark}\hrule height 0.65pt\par}%
-  \vspace{1.35em}%
+  \vspace*{1.0cm}%
+  {\noindent\fontsize{20}{26}\selectfont\sffamily
+    {\color{InkMuted}第 {\rmfamily #1} 章}\hspace{0.55em}{\bfseries\color{InkBlack}#2}\par}%
+  \vspace{1.0em}%
   \mc@afterhead
 }
 
@@ -338,11 +343,11 @@
   \label{#3}%
   \addcontentsline{toc}{chapter}{#2}%
   \markboth{#2}{}%
-  \vspace*{1.1cm}%
-  {\noindent\fontsize{20}{27}\selectfont\sffamily\bfseries\color{InkBlack}#2\par}%
-  \vspace{0.65em}%
-  {\noindent\color{RuleDark}\hrule height 0.65pt\par}%
-  \vspace{1.35em}%
+  \vspace*{1.0cm}%
+  {\begingroup\setlength{\parskip}{0pt}\linespread{1.05}\selectfont
+    {\noindent\fontsize{20}{26}\selectfont\sffamily\bfseries\color{InkBlack}#2\par}%
+  \endgroup}%
+  \vspace{1.0em}%
   \mc@afterhead
 }
 
@@ -361,13 +366,11 @@
 \newcommand{\mcsecnotoc}[2]{%
   % 索引字母分组头
   \needspace{3\baselineskip}%
-  \par\vspace{0.75em}%
+  \par\vspace{0.55em}%
   \phantomsection
   \label{#2}%
   {\noindent\small\sffamily\bfseries\color{InkBlack}#1\par}%
-  \vspace{0.10em}%
-  {\noindent\color{RuleMid}\hrule height 0.35pt\par}%
-  \nopagebreak\vspace{0.25em}\nopagebreak
+  \nopagebreak\vspace{0.18em}\nopagebreak
 }
 
 \newcommand{\mcsubsec}[2]{%
@@ -393,8 +396,17 @@
 
 % ---------- 行内代码与类 K&R 黑白克制代码高亮 ----------
 % 不使用 \colorbox，完整保留 xeCJK 自动中英文间距；\upshape 确保在楷体“要点”中仍为正体等宽
-\newcommand{\mcinline}[1]{{\upshape\ttfamily\small #1}}
-\newcommand{\mctt}[1]{{\upshape\ttfamily #1}}
+% 局部将 ASCII 标点字符类归零为 Default，避免 xeCJK 把行内代码中的 % , . ; : ! ? ) ] } ' " / - \ 当作中文标点吞掉空格或加倍留白
+\ExplSyntaxOn
+\tl_new:N \l__mc_cc_tl
+\int_step_inline:nnn { 33 } { 47 }  { \tl_put_right:Nn \l__mc_cc_tl { \XeTeXcharclass #1 = 0 \scan_stop: } }
+\int_step_inline:nnn { 58 } { 64 }  { \tl_put_right:Nn \l__mc_cc_tl { \XeTeXcharclass #1 = 0 \scan_stop: } }
+\int_step_inline:nnn { 91 } { 96 }  { \tl_put_right:Nn \l__mc_cc_tl { \XeTeXcharclass #1 = 0 \scan_stop: } }
+\int_step_inline:nnn { 123 } { 126 }{ \tl_put_right:Nn \l__mc_cc_tl { \XeTeXcharclass #1 = 0 \scan_stop: } }
+\cs_new_protected:Npx \mccodeclass { \exp_not:N \frenchspacing \exp_not:V \l__mc_cc_tl }
+\ExplSyntaxOff
+\DeclareRobustCommand{\mcinline}[1]{{\upshape\ttfamily\small\mccodeclass #1}}
+\DeclareRobustCommand{\mctt}[1]{{\upshape\ttfamily\mccodeclass #1}}
 
 % fvextra Verbatim 内部转义与纯粗斜体/灰度高亮宏（commandchars=\\\{\}）
 \newcommand{\mcbs}{\textbackslash}
@@ -439,7 +451,7 @@
   \nopagebreak\vspace{-2pt}\nopagebreak
 }
 
-% 正文独立代码片段：极简左细灰线，去硬边框
+% 正文独立代码片段：极简左细灰线，去硬边框（对称上下距，消除前空行引发的额外上边距）
 \DefineVerbatimEnvironment{mccode}{Verbatim}{
   frame=leftline,
   rulecolor=\color{RuleLight},
@@ -447,6 +459,7 @@
   framesep=7pt,
   xleftmargin=10pt,
   xrightmargin=2pt,
+  listparameters=\setlength{\topsep}{5pt}\setlength{\partopsep}{0pt},
 }
 
 % 清单框内部代码：无外框，避免框套框
@@ -455,6 +468,7 @@
   framesep=3pt,
   xleftmargin=2pt,
   xrightmargin=0pt,
+  listparameters=\setlength{\topsep}{2pt}\setlength{\partopsep}{0pt},
 }
 
 % 终端输出 / 命令行片段
@@ -465,6 +479,7 @@
   framesep=7pt,
   xleftmargin=10pt,
   xrightmargin=2pt,
+  listparameters=\setlength{\topsep}{5pt}\setlength{\partopsep}{0pt},
 }
 
 % ---------- 教学框环境 (tcolorbox：锐角、黑白灰极简细线) ----------
@@ -652,6 +667,7 @@
   pdfsubject={ISO/IEC 9899:2024 (C23) Programming Language}
 ]{hyperref}
 \usepackage{bookmark}
+\pdfstringdefDisableCommands{\def\mcinline#1{#1}\def\mctt#1{#1}\def\mccodeclass{}}
 \urlstyle{tt}
 \makeatletter
 \g@addto@macro{\UrlBreaks}{\UrlOrds\do\/\do-\do.\do_\do?\do&\do=\do\#\do\:}

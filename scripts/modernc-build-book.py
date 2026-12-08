@@ -370,9 +370,11 @@ def esc_tex(s: str, allow_brackets: bool = False) -> str:
 
 
 def esc_tex_code(s: str) -> str:
-    """转义行内代码中的字符，同时在合适标点处允许断行。"""
+    """转义行内代码中的字符，同时在合适标点处允许断行（不吞掉其后空格，也不在末尾挂断行罚分）。"""
     out: list[str] = []
-    for ch in s:
+    n = len(s)
+    for idx, ch in enumerate(s):
+        can_break = idx + 1 < n and not s[idx + 1].isspace()
         if ch == "\\":
             out.append(r"\textbackslash{}")
         elif ch == "{":
@@ -388,7 +390,7 @@ def esc_tex_code(s: str) -> str:
         elif ch == "%":
             out.append(r"\%")
         elif ch == "_":
-            out.append(r"\_\allowbreak ")
+            out.append(r"\_\allowbreak{}" if can_break else r"\_")
         elif ch == "^":
             out.append(r"\textasciicircum{}")
         elif ch == "~":
@@ -402,15 +404,15 @@ def esc_tex_code(s: str) -> str:
         elif ch == "-":
             out.append(r"{-}")
         elif ch == "'":
-            out.append(r"\textquotesingle{}")
+            out.append("'")
         elif ch == "`":
             out.append(r"\textasciigrave{}")
         elif ch == '"':
-            out.append(r"\textquotedbl{}")
+            out.append('"')
         elif ch == "/":
-            out.append(r"/\allowbreak ")
+            out.append(r"/\allowbreak{}" if can_break else "/")
         elif ch == ",":
-            out.append(r",\allowbreak ")
+            out.append(r",\allowbreak{}" if can_break else ",")
         elif ch == "[":
             out.append("{[}")
         elif ch == "]":
@@ -1021,6 +1023,13 @@ class ChapterConverter:
                 i += 1
                 continue
 
+            # PDF 已有独立版权页（cover.tex），跳过前言中重复的“书目信息”（保留网页版 前言.md 原文）
+            if self.kind == "front" and stripped == "## 书目信息":
+                i += 1
+                while i < n and not re.match(r"^##\s+", lines[i].strip()):
+                    i += 1
+                continue
+
             # 水平分隔线
             if re.match(r"^(?:---+|\*\*\*+)$", stripped):
                 out.append(r"\par\vspace{6pt}{\noindent\color{RuleLight}\hrule height 0.4pt}\par\vspace{6pt}" + "\n")
@@ -1131,6 +1140,9 @@ class ChapterConverter:
                         i += 1
                     math_body = "\n".join(mb).strip()
                 math_body = clean_math(math_body)
+                # 去掉公式前段落末尾的多余空行，避免 LaTeX 插入空段落导致上边距过大
+                if out and out[-1].endswith("\n\n"):
+                    out[-1] = out[-1][:-1]
                 if re.match(r"^\\begin\{(align|equation|gather|multline)\*?\}", math_body):
                     out.append(math_body + "\n")
                 else:
@@ -1390,9 +1402,9 @@ class ChapterConverter:
         if line_nums:
             margin_l = "18pt" if self.in_listing else "22pt"
             opts.extend(["numbers=left", f"firstnumber={first_num}", "numbersep=6pt", f"xleftmargin={margin_l}"])
-        # 宽边距版心 14.8cm + Inconsolata：>80 字符时略缩小字号减少折行
+        # 版心 16.5cm + Inconsolata：>90 字符时略缩小字号减少折行
         max_len = max((len(l) for l in code_lines), default=0)
-        if max_len > 82:
+        if max_len > 90:
             opts.append(r"fontsize=\scriptsize")
         opt_str = f"[{', '.join(opts)}]" if opts else ""
 
@@ -1459,9 +1471,9 @@ class ChapterConverter:
 
         # 判断排版模式：超长表 (>28 行) 用 longtable（配 \needspace 防页底分页死循环）；其余整表用纯黑白 booktabs 三线表
         use_long = len(rows) > 28 and self.box_depth == 0
-        # A4 左右边距 3.1cm -> 版心 14.8cm ≈ 419.5pt
-        tabcolsep_pt = 2.8 if ncols >= 7 else 4.5
-        usable_pt = 414.0 - 2.0 * ncols * tabcolsep_pt
+        # A4 左右边距 2.25cm -> 版心 16.5cm ≈ 467.7pt
+        tabcolsep_pt = 3.0 if ncols >= 7 else 4.8
+        usable_pt = 462.0 - 2.0 * ncols * tabcolsep_pt
         if self.box_depth > 0:
             usable_pt -= 22.0
 
@@ -1537,11 +1549,13 @@ class ChapterConverter:
         return "".join(out)
 
     def _convert_takeaways(self) -> str:
-        """要点汇总：紧凑左色条卡片 + 右对齐 PDF 实际页码回跳。"""
+        """要点汇总：紧凑无分割线同行速查表 + 右对齐 PDF 实际页码回跳。"""
         out = [self._emit_chapter_header("要点汇总")]
         out.append(
-            "本附录汇集全书各章的核心要点，可作为速查手册使用。点击要点标题或右侧页码，可直接跳回正文中该要点所在的小节。\n\n"
+            "{\\noindent\\footnotesize\\color{InkMuted}本附录汇集全书各章的核心要点，可作速查手册使用。"
+            "点击要点编号或右侧页码，可直接跳回正文中对应小节。}\\par\\vspace{0.5em}\n"
         )
+        out.append("\\begingroup\\linespread{1.14}\\selectfont\\footnotesize\\setlength{\\parindent}{0pt}\\setlength{\\parskip}{0pt}\n")
         lines = self.lines
         n = len(lines)
         i = 0
@@ -1552,7 +1566,12 @@ class ChapterConverter:
                 ht = hm.group(1).strip()
                 lbl = self.reg.heading_labels.get((self.stem, i + 1), "")
                 htex = self.render_inline(ht, plain_code=True)
-                out.append(rf"\mcsec{{\texorpdfstring{{{htex}}}{{{esc_pdf_str(ht)}}}}}{{{lbl}}}" + "\n")
+                out.append(
+                    "\\needspace{3\\baselineskip}\\par\\vspace{0.85em}"
+                    f"\\phantomsection\\label{{{lbl}}}"
+                    f"{{\\noindent\\small\\sffamily\\bfseries\\color{{InkBlack}}{htex}\\par}}"
+                    "\\nopagebreak\\vspace{0.25em}\\nopagebreak\n"
+                )
                 i += 1
                 continue
             mt = re.match(r"^:::\s*tip\s+\[([^\]]+)\]\(([^)]+)\)\s*$", s)
@@ -1571,21 +1590,21 @@ class ChapterConverter:
                 ltex = self.render_inline(label_md, plain_code=True)
                 btex = self.render_inline(self._join_cjk_lines(body_lines), plain_code=True)
                 if tlbl:
-                    head = rf"\hyperref[{tlbl}]{{\footnotesize\sffamily\bfseries\color{{InkBlack}}{ltex}}}"
-                    pg = rf"\hyperref[{tlbl}]{{\footnotesize\rmfamily\color{{InkLight}}\pageref*{{{tlbl}}}}}"
+                    head = rf"\hyperref[{tlbl}]{{\sffamily\bfseries\color{{InkBlack}}{ltex}}}"
+                    pg = rf"\hyperref[{tlbl}]{{\rmfamily\color{{InkLight}}\pageref*{{{tlbl}}}}}"
                 else:
                     self.stats.unresolved_links.append((self.stem, url))
-                    head = rf"{{\footnotesize\sffamily\bfseries\color{{InkBlack}}{ltex}}}"
+                    head = rf"{{\sffamily\bfseries\color{{InkBlack}}{ltex}}}"
                     pg = ""
+                pg_tail = rf"\unskip\nobreak\hfill\penalty50\hskip1em\null\nobreak\hfill\mbox{{{pg}}}" if pg else ""
                 out.append(
-                    "\\noindent\\begin{minipage}{\\linewidth}\\small\n"
-                    f"  {head}\\hfill {pg}\\\\[1pt]\n"
-                    f"  \\color{{InkDark}}{btex}\\\\[2.5pt]\n"
-                    "  {\\color{RuleLight}\\hrule height 0.25pt}\n"
-                    "\\end{minipage}\\par\\vspace{3.5pt}\n"
+                    f"\\noindent\\hangindent=1.5em\\hangafter=1 "
+                    f"{head}\\hspace{{0.65em}}{{\\color{{InkDark}}{btex}}}{pg_tail}"
+                    "\\par\\vspace{1.6pt}\n"
                 )
                 continue
             i += 1
+        out.append("\\endgroup\n")
         return "".join(out)
 
     def _convert_bib(self) -> str:
@@ -1600,15 +1619,66 @@ class ChapterConverter:
         return "".join(out)
 
     def _convert_index(self) -> str:
-        """索引：经典双栏黑白学术索引，页码自动解析为中文 PDF 实际页码并去重。"""
+        """索引：经典双栏黑白学术索引，保留子条目缩进、分号多词条，页码自动解析为中文 PDF 实际页码并去重。"""
         out = [self._emit_chapter_header("索引")]
         out.append(
             "{\\noindent\\footnotesize\\color{InkMuted}本索引条目与原书第 3 版保持一致；条目后的数字为本中文 PDF 的实际页码"
             "（同一页内的重复引用已去重），点击页码可跳转至对应章节。}\\par\\vspace{0.6em}\n"
         )
         out.append("\\setlength{\\columnsep}{16pt}\n")
+        out.append("\\begingroup\\linespread{1.06}\\selectfont\\setlength{\\parskip}{0pt}\n")
         out.append("\\begin{multicols}{2}\n\\raggedright\\scriptsize\n")
         link_re = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
+        link_run_re = re.compile(r"\[[^\]]+\]\([^)]+\)(?:\s*,\s*\[[^\]]+\]\([^)]+\))*")
+        roman_vals = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100}
+
+        def page_sort_key(lbl: str, orig_pos: int) -> tuple[int, int, int]:
+            p = self.aux_pages.get(lbl, "")
+            if p.isdigit():
+                return (1, int(p), orig_pos)
+            pl = p.lower()
+            if pl and all(ch in roman_vals for ch in pl):
+                total, prev = 0, 0
+                for ch in reversed(pl):
+                    v = roman_vals[ch]
+                    total = total - v if v < prev else total + v
+                    prev = v
+                return (0, total, orig_pos)
+            return (2, orig_pos, orig_pos)
+
+        def render_link_run(run_md: str) -> str:
+            seen_lbls: list[str] = []
+            seen_keys: set[str] = set()
+            for lm in link_re.finditer(run_md):
+                url = lm.group(2)
+                tlbl, _ = self.reg.resolve(self.stem, url)
+                self.stats.internal_links += 1
+                if tlbl:
+                    # 若已有收敛后的 main.aux 页码，则按实际 PDF 页码去重（避免同页多小节出现 "35, 35"）
+                    dkey = f"p:{self.aux_pages[tlbl]}" if tlbl in self.aux_pages else f"l:{tlbl}"
+                    if dkey not in seen_keys:
+                        seen_keys.add(dkey)
+                        seen_lbls.append(tlbl)
+                else:
+                    self.stats.unresolved_links.append((self.stem, url))
+            if self.aux_pages and len(seen_lbls) > 1:
+                seen_lbls = [
+                    l for _, l in sorted(enumerate(seen_lbls), key=lambda kv: page_sort_key(kv[1], kv[0]))
+                ]
+            return ", ".join(rf"\hyperref[{l}]{{\pageref*{{{l}}}}}" for l in seen_lbls)
+
+        def render_clause(cl_md: str) -> str:
+            parts: list[str] = []
+            pos = 0
+            for rm in link_run_re.finditer(cl_md):
+                if rm.start() > pos:
+                    parts.append(self.render_inline(cl_md[pos:rm.start()], plain_code=True))
+                parts.append(render_link_run(rm.group(0)))
+                pos = rm.end()
+            if pos < len(cl_md):
+                parts.append(self.render_inline(cl_md[pos:], plain_code=True))
+            return "".join(parts)
+
         for lineno, ln in enumerate(self.lines, 1):
             s = ln.strip()
             if not s or s.startswith("# ") or s == "[[toc]]" or s.startswith("以下数字"):
@@ -1620,36 +1690,22 @@ class ChapterConverter:
                 out.append(rf"\mcsecnotoc{{{esc_tex(gt)}}}{{{lbl}}}" + "\n")
                 continue
             if s.startswith("- "):
+                indent = len(ln) - len(ln.lstrip(" "))
                 entry = s[2:].strip()
-                # 按中文冒号分割词条与链接列表
-                sep_idx = entry.find("：[")
-                if sep_idx == -1:
+                clauses_tex = "；".join(render_clause(cl.strip()) for cl in entry.split("；"))
+                if indent >= 4:
                     out.append(
-                        rf"\noindent\hangindent=1.1em\hangafter=1 {self.render_inline(entry, plain_code=True)}\par\vspace{{0.8pt}}" + "\n"
+                        rf"{{\leftskip=1.9em\noindent\hangindent=0.8em\hangafter=1 {clauses_tex}\par}}\vspace{{0.2pt}}" + "\n"
                     )
-                    continue
-                term_md = entry[:sep_idx]
-                links_md = entry[sep_idx + 1:]
-                term_tex = self.render_inline(term_md, plain_code=True)
-                seen_lbls: list[str] = []
-                seen_keys: set[str] = set()
-                for lm in link_re.finditer(links_md):
-                    url = lm.group(2)
-                    tlbl, _ = self.reg.resolve(self.stem, url)
-                    self.stats.internal_links += 1
-                    if tlbl:
-                        # 若已有收敛后的 main.aux 页码，则按实际 PDF 页码去重（避免同页多小节出现 "35, 35"）
-                        dkey = f"p:{self.aux_pages[tlbl]}" if tlbl in self.aux_pages else f"l:{tlbl}"
-                        if dkey not in seen_keys:
-                            seen_keys.add(dkey)
-                            seen_lbls.append(tlbl)
-                    else:
-                        self.stats.unresolved_links.append((self.stem, url))
-                pg_tex = ", ".join(rf"\hyperref[{l}]{{\pageref*{{{l}}}}}" for l in seen_lbls)
-                out.append(
-                    rf"\noindent\hangindent=1.1em\hangafter=1 {term_tex}：{pg_tex}\par\vspace{{0.8pt}}" + "\n"
-                )
-        out.append("\\end{multicols}\n")
+                elif indent >= 2:
+                    out.append(
+                        rf"{{\leftskip=1.0em\noindent\hangindent=0.9em\hangafter=1 {clauses_tex}\par}}\vspace{{0.2pt}}" + "\n"
+                    )
+                else:
+                    out.append(
+                        rf"\noindent\hangindent=1.1em\hangafter=1 {clauses_tex}\par\vspace{{0.2pt}}" + "\n"
+                    )
+        out.append("\\end{multicols}\n\\endgroup\n")
         return "".join(out)
 
 
