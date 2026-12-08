@@ -1,0 +1,50 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{modernc_style}
+\begin{document}
+\begin{tikzpicture}[mc canvas, scale=6.2]
+  % 3x3 街区俯视图（逆时针交通活锁，C4 旋转对称，高略大于宽 0.89）
+  \begin{scope}[yscale=1.12]
+    \clip (0, 0) rectangle (1, 1);
+    % 白色道路底色
+    \fill[white] (0, 0) rectangle (1, 1);
+
+    % 9 个圆角街区（带浅灰底 + 细斜线填充）
+    \tikzset{
+      cityblock/.style={
+        fill=McSoftBorder!28,
+        draw=McBorder!75,
+        line width=0.65pt,
+        rounded corners=7pt,
+      }
+    }
+    \foreach \xa/\xb in {-0.14/0.16, 0.29/0.71, 0.84/1.14} {
+      \foreach \ya/\yb in {-0.14/0.16, 0.29/0.71, 0.84/1.14} {
+        \draw[cityblock] (\xa, \ya) rectangle (\xb, \yb);
+        \fill[pattern=north east lines, pattern color=McBorder!42, rounded corners=7pt]
+          (\xa, \ya) rectangle (\xb, \yb);
+      }
+    }
+
+    % 4 个路口的 3 合 1 绕行箭头（绕中心 (0.5, 0.5) 每次逆时针旋转 90 度）
+    \foreach \ang in {0, 90, 180, 270} {
+      \begin{scope}[rotate around={\ang:(0.5, 0.5)}]
+        % 默认 ang=0：左上路口 (0.225, 0.775)，全部合流向下
+        % 1) 从上方直行向下（带最终单箭头）
+        \draw[line width=1.45pt, color=McInk, -{Stealth[length=6.5pt, width=5.2pt]}]
+          (0.225, 0.99) -- (0.225, 0.53);
+        % 2) 从左侧右转并入向下
+        \draw[line width=1.35pt, color=McInk]
+          (0.01, 0.775) -- (0.14, 0.775)
+          .. controls (0.205, 0.775) and (0.225, 0.755) .. (0.225, 0.68);
+        % 3) 从右上（中心上方道路向左来车）左转并入向下
+        \draw[line width=1.35pt, color=McInk]
+          (0.42, 0.775) -- (0.31, 0.775)
+          .. controls (0.245, 0.775) and (0.225, 0.755) .. (0.225, 0.68);
+      \end{scope}
+    }
+  \end{scope}
+
+  % 极淡外裁剪框线，便于白底页面辨识边界
+  \draw[draw=McSoftBorder!60, line width=0.45pt] (0, 0) rectangle (1, 1.12);
+\end{tikzpicture}
+\end{document}

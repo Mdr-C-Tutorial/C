@@ -1,0 +1,66 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{modernc_style}
+\begin{document}
+\begin{tikzpicture}[mc canvas]
+  % 图 20.1：B9 五个线程的控制流（FIFO 创建与 FIFO 汇合）
+  \tikzset{
+    tline/.style={line width=0.95pt, color=McInk, -{Stealth[length=5.2pt,width=3.8pt]}},
+    sync/.style={dashed, line width=0.75pt, color=McMuted, -{Stealth[length=4.0pt,width=3.0pt]}},
+    evt/.style={fill=McInk, rounded corners=0.4pt},
+  }
+
+  % 主线程 main (y = 3.60)
+  \draw[tline] (0.0, 3.60) -- (0.12, 3.60);
+  \draw[tline] (0.0, 3.60) -- (13.4, 3.60);
+  \node[above=4pt, font=\small] at (6.70, 3.60) {\cfn{main}};
+
+  % 4 个 thrd_create 竖条 (C1..C4)
+  \foreach \i/\x in {1/1.15, 2/1.58, 3/2.01, 4/2.44} {
+    \fill[evt] (\x-0.085, 3.40) rectangle (\x+0.085, 3.80);
+  }
+  \node[above=2pt, font=\footnotesize] at (1.80, 3.82) {\cfn{thrd\_create}};
+
+  % 4 个 thrd_join 竖条 (J1..J4)
+  \foreach \i/\x in {1/11.15, 2/11.58, 3/12.01, 4/12.44} {
+    \fill[evt] (\x-0.085, 3.40) rectangle (\x+0.085, 3.80);
+  }
+  \node[above=2pt, font=\footnotesize] at (11.80, 3.82) {\cfn{thrd\_join}};
+
+  % 4 条子线程执行线（自上而下：account, input, draw, update）
+  % 1. account_thread
+  \draw[tline] (3.10, 2.30) -- (3.24, 2.30);
+  \draw[tline] (3.10, 2.30) -- (9.25, 2.30);
+  \node[anchor=south west, font=\footnotesize] at (3.22, 2.35) {\cid{account\_thread}};
+  \node[anchor=south east, font=\footnotesize] at (9.12, 2.35) {\ckw{return}};
+
+  % 2. input_thread
+  \draw[tline] (2.62, 1.55) -- (2.76, 1.55);
+  \draw[tline] (2.62, 1.55) -- (10.72, 1.55);
+  \node[anchor=south west, font=\footnotesize] at (2.74, 1.60) {\cid{input\_thread}};
+  \node[anchor=south east, font=\footnotesize] at (10.60, 1.60) {\ckw{return}};
+
+  % 3. draw_thread
+  \draw[tline] (2.25, 0.80) -- (2.39, 0.80);
+  \draw[tline] (2.25, 0.80) -- (10.18, 0.80);
+  \node[anchor=south west, font=\footnotesize] at (2.37, 0.85) {\cid{draw\_thread}};
+  \node[anchor=south east, font=\footnotesize] at (10.05, 0.85) {\ckw{return}};
+
+  % 4. update_thread
+  \draw[tline] (2.15, 0.05) -- (2.29, 0.05);
+  \draw[tline] (2.15, 0.05) -- (9.32, 0.05);
+  \node[anchor=south west, font=\footnotesize] at (2.27, 0.10) {\cid{update\_thread}};
+  \node[anchor=south east, font=\footnotesize] at (9.18, 0.10) {\ckw{return}};
+
+  % 左侧创建虚线（嵌套不交叉：C1->update, C2->draw, C3->input, C4->account）
+  \draw[sync, color=McAccentBlue] (1.15, 3.40) -- (1.15, 0.35) .. controls (1.15, 0.05) and (1.35, 0.05) .. (2.12, 0.05);
+  \draw[sync, color=McAccentBlue] (1.58, 3.40) -- (1.58, 1.08) .. controls (1.58, 0.80) and (1.76, 0.80) .. (2.22, 0.80);
+  \draw[sync, color=McAccentBlue] (2.01, 3.40) -- (2.01, 1.82) .. controls (2.01, 1.55) and (2.18, 1.55) .. (2.59, 1.55);
+  \draw[sync, color=McAccentBlue] (2.44, 3.40) -- (2.44, 2.56) .. controls (2.44, 2.30) and (2.62, 2.30) .. (3.07, 2.30);
+
+  % 右侧汇合虚线（FIFO 交叉：update->J1, draw->J2, input->J3, account->J4）
+  \draw[sync, color=McStdFn] (9.35, 0.05)  .. controls (10.75, 0.05) and (11.15, 0.28) .. (11.15, 0.72) -- (11.15, 3.38);
+  \draw[sync, color=McStdFn] (10.21, 0.80) .. controls (11.28, 0.80) and (11.58, 1.02) .. (11.58, 1.42) -- (11.58, 3.38);
+  \draw[sync, color=McStdFn] (10.75, 1.55) .. controls (11.72, 1.55) and (12.01, 1.76) .. (12.01, 2.15) -- (12.01, 3.38);
+  \draw[sync, color=McStdFn] (9.28, 2.30)  .. controls (11.95, 2.30) and (12.44, 2.48) .. (12.44, 2.86) -- (12.44, 3.38);
+\end{tikzpicture}
+\end{document}

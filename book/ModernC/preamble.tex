@@ -1,0 +1,619 @@
+% ==============================================================================
+% 《Modern C》（第 3 版 · C23）中文译本 — XeLaTeX 公共导言区与样式定义
+% 与 docs/images/ModernC/tikz/modernc_style.tex 保持统一配色体系
+% ==============================================================================
+
+\usepackage[
+  a4paper,
+  top=2.05cm,
+  bottom=2.10cm,
+  left=1.85cm,
+  right=1.85cm,
+  headheight=20pt,
+  headsep=14pt,
+  footskip=24pt
+]{geometry}
+
+% ---------- 字体配置（思源黑体 Noto Sans CJK SC + Segoe UI + Consolas） ----------
+\IfFontExistsTF{NotoSansCJKsc-Regular.otf}{%
+  \setCJKmainfont[
+    UprightFont=NotoSansCJKsc-Regular.otf,
+    BoldFont=NotoSansCJKsc-Bold.otf,
+    ItalicFont=NotoSansCJKsc-Regular.otf,
+    BoldItalicFont=NotoSansCJKsc-Bold.otf,
+    ItalicFeatures={FakeSlant=0.16},
+    BoldItalicFeatures={FakeSlant=0.16}
+  ]{NotoSansCJKsc-Regular.otf}
+  \setCJKsansfont[
+    UprightFont=NotoSansCJKsc-Regular.otf,
+    BoldFont=NotoSansCJKsc-Bold.otf
+  ]{NotoSansCJKsc-Regular.otf}
+  \setCJKmonofont[
+    Scale=0.88,
+    UprightFont=NotoSansCJKsc-Regular.otf,
+    BoldFont=NotoSansCJKsc-Bold.otf,
+    ItalicFont=NotoSansCJKsc-Regular.otf,
+    ItalicFeatures={FakeSlant=0.16}
+  ]{NotoSansCJKsc-Regular.otf}
+}{%
+  \setCJKmainfont[BoldFont=Microsoft YaHei Bold, AutoFakeSlant=0.16]{Microsoft YaHei}
+  \setCJKsansfont[BoldFont=Microsoft YaHei Bold]{Microsoft YaHei}
+  \setCJKmonofont[Scale=0.88, AutoFakeSlant=0.16]{Microsoft YaHei}
+}
+
+\setmainfont{Segoe UI}
+\setsansfont{Segoe UI}
+\setmonofont[Scale=0.90]{Consolas}
+
+\newfontfamily\mckoreanfont{Malgun Gothic}
+\newfontfamily\mcsymfont{Segoe UI Symbol}
+\newfontfamily\mcipafont{Segoe UI}
+
+\xeCJKDeclareCharClass{Default}{"AC00->"D7AF}
+\xeCJKDeclareCharClass{CJK}{"2160->"217F, "2500->"257F}
+
+% ---------- 数学与基础工具 ----------
+\usepackage{amsmath, amssymb, mathtools}
+\usepackage{bm}
+\usepackage[normalem]{ulem}
+\usepackage{needspace}
+\usepackage{etoolbox}
+\usepackage{newunicodechar}
+
+% 特殊 Unicode 字符映射（确保正文与代码中均无缺字豆腐块）
+\newunicodechar{§}{\textsection}
+\newunicodechar{©}{\textcopyright}
+\newunicodechar{®}{\textregistered}
+\newunicodechar{¶}{\textparagraph}
+\newunicodechar{†}{\textdagger}
+\newunicodechar{±}{\ensuremath{\pm}}
+\newunicodechar{×}{\ensuremath{\times}}
+\newunicodechar{÷}{\ensuremath{\div}}
+\newunicodechar{−}{\ensuremath{-}}
+\newunicodechar{–}{--}
+\newunicodechar{´}{\textasciiacute}
+\newunicodechar{≈}{\ensuremath{\approx}}
+\newunicodechar{≥}{\ensuremath{\ge}}
+\newunicodechar{≤}{\ensuremath{\le}}
+\newunicodechar{≠}{\ensuremath{\ne}}
+\newunicodechar{∩}{\ensuremath{\cap}}
+\newunicodechar{∪}{\ensuremath{\cup}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{⊆}{\ensuremath{\subseteq}}
+\newunicodechar{→}{\ensuremath{\rightarrow}}
+\newunicodechar{←}{\ensuremath{\leftarrow}}
+\newunicodechar{↓}{\ensuremath{\downarrow}}
+\newunicodechar{↑}{\ensuremath{\uparrow}}
+\newunicodechar{△}{\ensuremath{\triangle}}
+\newunicodechar{★}{{\mcsymfont\symbol{"2605}}}
+\newunicodechar{✓}{\ensuremath{\checkmark}}
+\newunicodechar{✖}{{\mcsymfont\symbol{"2716}}}
+\newunicodechar{ℂ}{\ensuremath{\mathbb{C}}}
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{ℤ}{\ensuremath{\mathbb{Z}}}
+\newunicodechar{ℑ}{\ensuremath{\mathfrak{I}}}
+\newunicodechar{ℜ}{\ensuremath{\mathfrak{R}}}
+\newunicodechar{Ω}{\ensuremath{\Omega}}
+\newunicodechar{Å}{\AA}
+\newunicodechar{𝐀}{\ensuremath{\mathbf{A}}}
+\newunicodechar{𝑨}{\ensuremath{\bm{A}}}
+\newunicodechar{𝒜}{\ensuremath{\mathcal{A}}}
+\newunicodechar{𝜀}{\ensuremath{\varepsilon}}
+\newunicodechar{𝟎}{\ensuremath{\mathbf{0}}}
+\newunicodechar{ɛ}{{\mcipafont\symbol{"025B}}}
+\newunicodechar{ʊ}{{\mcipafont\symbol{"028A}}}
+\newunicodechar{ὐ}{{\mcipafont\symbol{"1F50}}}
+\newunicodechar{ί}{{\mcipafont\symbol{"03AF}}}
+\newunicodechar{ς}{{\mcipafont\symbol{"03C2}}}
+\newunicodechar{Ε}{{\mcipafont\symbol{"0395}}}
+\newunicodechar{Σ}{\ensuremath{\Sigma}}
+\newunicodechar{Ω}{\ensuremath{\Omega}}
+\newunicodechar{δ}{\ensuremath{\delta}}
+\newunicodechar{ε}{\ensuremath{\varepsilon}}
+\newunicodechar{η}{\ensuremath{\eta}}
+\newunicodechar{κ}{\ensuremath{\kappa}}
+\newunicodechar{λ}{\ensuremath{\lambda}}
+\newunicodechar{μ}{\ensuremath{\mu}}
+\newunicodechar{π}{\ensuremath{\pi}}
+\newunicodechar{σ}{\ensuremath{\sigma}}
+\newunicodechar{각}{{\mckoreanfont\symbol{"AC01}}}
+\newunicodechar{⁰}{\textsuperscript{0}}
+\newunicodechar{¹}{\textsuperscript{1}}
+\newunicodechar{²}{\textsuperscript{2}}
+\newunicodechar{³}{\textsuperscript{3}}
+\newunicodechar{⁴}{\textsuperscript{4}}
+\newunicodechar{⁵}{\textsuperscript{5}}
+\newunicodechar{⁶}{\textsuperscript{6}}
+\newunicodechar{⁷}{\textsuperscript{7}}
+\newunicodechar{⁸}{\textsuperscript{8}}
+\newunicodechar{⁹}{\textsuperscript{9}}
+\newunicodechar{⁻}{\textsuperscript{\ensuremath{-}}}
+\newunicodechar{ⁱ}{\textsuperscript{\textit{i}}}
+\newunicodechar{ᵉ}{\textsuperscript{\textit{e}}}
+\newunicodechar{ᵏ}{\textsuperscript{\textit{k}}}
+\newunicodechar{ᵖ}{\textsuperscript{\textit{p}}}
+\newunicodechar{ʷ}{\textsuperscript{\textit{w}}}
+\newunicodechar{₀}{\textsubscript{0}}
+\newunicodechar{₁}{\textsubscript{1}}
+\newunicodechar{₂}{\textsubscript{2}}
+\newunicodechar{₃}{\textsubscript{3}}
+\newunicodechar{₄}{\textsubscript{4}}
+\newunicodechar{₅}{\textsubscript{5}}
+\newunicodechar{₆}{\textsubscript{6}}
+\newunicodechar{₇}{\textsubscript{7}}
+\newunicodechar{₈}{\textsubscript{8}}
+\newunicodechar{₉}{\textsubscript{9}}
+\newunicodechar{ᵢ}{\textsubscript{\textit{i}}}
+\newunicodechar{ₖ}{\textsubscript{\textit{k}}}
+\newunicodechar{ₚ}{\textsubscript{\textit{p}}}
+
+\providecommand{\textquotedbl}{"}
+
+% ---------- 统一配色体系 ----------
+\usepackage[x11names, svgnames, dvipsnames]{xcolor}
+\definecolor{McInk}{HTML}{1E293B}
+\definecolor{McNavy}{HTML}{1B365D}
+\definecolor{McBlue}{HTML}{1D4ED8}
+\definecolor{McBlueBg}{HTML}{F3F6FB}
+\definecolor{McBlueRule}{HTML}{BFDBFE}
+\definecolor{McTeal}{HTML}{0F766E}
+\definecolor{McTealBg}{HTML}{F0FDFA}
+\definecolor{McCrimson}{HTML}{991B1B}
+\definecolor{McCrimsonBg}{HTML}{FEF2F2}
+\definecolor{McAmber}{HTML}{B45309}
+\definecolor{McAmberBg}{HTML}{FFFBEB}
+\definecolor{McSlate}{HTML}{475569}
+\definecolor{McMuted}{HTML}{64748B}
+\definecolor{McRule}{HTML}{CBD5E1}
+\definecolor{McCodeBg}{HTML}{F8FAFC}
+\definecolor{McCodeHead}{HTML}{E2E8F0}
+\definecolor{McRowTint}{HTML}{F8FAFC}
+
+% 语法高亮色（对齐 modernc_style.tex）
+\definecolor{SynKw}{HTML}{0F172A}
+\definecolor{SynTy}{HTML}{1E40AF}
+\definecolor{SynMacro}{HTML}{B91C1C}
+\definecolor{SynStr}{HTML}{9A3412}
+\definecolor{SynCmt}{HTML}{64748B}
+\definecolor{SynNum}{HTML}{0F766E}
+\definecolor{SynAttr}{HTML}{7E22CE}
+
+\color{McInk}
+
+% ---------- 段落、行距与断行 ----------
+\linespread{1.32}
+\setlength{\parskip}{0.38em plus 0.1em minus 0.05em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2.5em}
+\tolerance=1200
+\hbadness=2500
+\vbadness=2500
+\allowdisplaybreaks[3]
+
+% ---------- 列表 ----------
+\usepackage{enumitem}
+\setlist{itemsep=2pt, parsep=1pt, topsep=4pt, partopsep=0pt, leftmargin=1.8em}
+\setlist[itemize,1]{label=\textcolor{McNavy}{\scriptsize$\blacksquare$}}
+\setlist[itemize,2]{label=\textcolor{McTeal}{\textbullet}}
+\setlist[itemize,3]{label=\textcolor{McMuted}{--}}
+\setlist[enumerate,1]{label=\textcolor{McNavy}{\bfseries\arabic*.}}
+
+% ---------- 脚注 ----------
+\usepackage[bottom, flushmargin, hang]{footmisc}
+\renewcommand{\footnoterule}{\kern-3pt\textcolor{McRule}{\hrule width 0.38\linewidth height 0.5pt}\kern2.6pt}
+
+% ---------- 目录样式（紧凑双栏） ----------
+\usepackage{multicol}
+\usepackage[titles]{tocloft}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{0}
+\setlength{\cftbeforepartskip}{7pt}
+\setlength{\cftbeforechapskip}{3pt}
+\setlength{\cftbeforesecskip}{0.6pt}
+\setlength{\cftchapindent}{0.4em}
+\setlength{\cftsecindent}{1.5em}
+\renewcommand{\cftpartfont}{\small\bfseries\sffamily\color{McCrimson}}
+\renewcommand{\cftpartpagefont}{\small\bfseries\color{McCrimson}}
+\renewcommand{\cftchapfont}{\footnotesize\bfseries\sffamily\color{McNavy}}
+\renewcommand{\cftchappagefont}{\footnotesize\bfseries\color{McNavy}}
+\renewcommand{\cftsecfont}{\scriptsize\color{McInk}}
+\renewcommand{\cftsecpagefont}{\scriptsize\color{McMuted}}
+\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftdotsep}{1.6}
+
+% ---------- 表格、图片与 TikZ ----------
+\usepackage{booktabs, tabularx, longtable, multirow, array, colortbl}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\heavyrulewidth}{0.85pt}
+\setlength{\lightrulewidth}{0.45pt}
+\setlength{\aboverulesep}{2pt}
+\setlength{\belowrulesep}{2.5pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+\usepackage{graphicx}
+\usepackage[export]{adjustbox}
+\usepackage{tikz}
+\usetikzlibrary{calc, positioning, shapes.geometric}
+
+% ---------- 页眉与页脚 ----------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{McMuted}\nouppercase{\leftmark}}
+\fancyhead[R]{\footnotesize\sffamily\color{McMuted}\nouppercase{\rightmark}}
+\fancyfoot[L]{\scriptsize\sffamily\color{McMuted}\textit{Modern C}（第 3 版 · C23）中文译本}
+\fancyfoot[R]{\footnotesize\sffamily\color{McNavy}\bfseries\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{McRule}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0.3pt}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{McRule}\leaders\hrule height \footrulewidth\hfill}}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\footnotesize\sffamily\color{McSlate}—\ \thepage\ —}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}
+}
+
+\fancypagestyle{levelpage}{
+  \fancyhf{}
+  \fancyfoot[R]{\footnotesize\sffamily\color{McMuted}\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}
+}
+
+% ---------- 章节标题宏（避免自动编号与原书编号冲突） ----------
+\newcommand{\mclevelbanner}[4]{%
+  % #1=级别数字(0-3) #2=中文级名 #3=英文副标 #4=label
+  \clearpage
+  \thispagestyle{levelpage}
+  \phantomsection
+  \label{#4}%
+  \addcontentsline{toc}{part}{第 #1 级：#2}%
+  \markboth{第 #1 级：#2}{}%
+  \noindent\begin{tikzpicture}
+    \fill[McNavy, rounded corners=4pt] (0,0) rectangle (\linewidth, 3.15cm);
+    \fill[McCrimson, rounded corners=1pt] (0,0) rectangle (0.28cm, 3.15cm);
+    \node[anchor=west, text=white!72!McBlueRule, font=\sffamily\small\bfseries] at (0.75cm, 2.38cm) {LEVEL #1 \quad\textbullet\quad #3};
+    \node[anchor=west, text=white, font=\sffamily\fontsize{26}{30}\selectfont\bfseries] at (0.75cm, 1.32cm) {第 #1 级：#2};
+    \node[anchor=east, text=white, opacity=0.14, font=\sffamily\fontsize{66}{66}\selectfont\bfseries] at (\linewidth-0.55cm, 1.48cm) {#1};
+  \end{tikzpicture}
+  \par\vspace{1.0em}
+}
+
+\newcommand{\mcchapter}[3]{%
+  % #1=章号(1-21) #2=章标题 #3=label
+  \clearpage
+  \thispagestyle{plain}
+  \phantomsection
+  \label{#3}%
+  \addcontentsline{toc}{chapter}{第 #1 章　#2}%
+  \markboth{第 #1 章　#2}{}%
+  \vspace*{0.15cm}
+  \noindent\begin{tikzpicture}
+    \node[anchor=south west, inner sep=0pt, font=\sffamily\small\bfseries, text=McCrimson] (tag) at (0, 0.92cm) {CHAPTER #1};
+    \node[anchor=north west, inner sep=0pt, text width=\linewidth-0.2cm, font=\sffamily\LARGE\bfseries, text=McNavy] (ttl) at (0, 0.78cm) {第 #1 章：#2};
+    \draw[McNavy, line width=1.4pt] (0, -0.18cm) -- (\dimexpr\linewidth-1.5pt\relax, -0.18cm);
+    \draw[McCrimson, line width=1.4pt] (0, -0.18cm) -- (2.5cm, -0.18cm);
+  \end{tikzpicture}
+  \par\vspace{0.9em}
+}
+
+\newcommand{\mcstarchapter}[3]{%
+  % #1=小标签(PREFACE/APPENDIX/...) #2=中文标题 #3=label
+  \clearpage
+  \thispagestyle{plain}
+  \phantomsection
+  \label{#3}%
+  \addcontentsline{toc}{chapter}{#2}%
+  \markboth{#2}{}%
+  \vspace*{0.15cm}
+  \noindent\begin{tikzpicture}
+    \node[anchor=south west, inner sep=0pt, font=\sffamily\small\bfseries, text=McTeal] (tag) at (0, 0.92cm) {#1};
+    \node[anchor=north west, inner sep=0pt, text width=\linewidth-0.2cm, font=\sffamily\LARGE\bfseries, text=McNavy] (ttl) at (0, 0.78cm) {#2};
+    \draw[McNavy, line width=1.2pt] (0, -0.18cm) -- (\dimexpr\linewidth-1.5pt\relax, -0.18cm);
+    \draw[McTeal, line width=1.2pt] (0, -0.18cm) -- (2.5cm, -0.18cm);
+  \end{tikzpicture}
+  \par\vspace{0.85em}
+}
+
+\newcommand{\mcsec}[2]{%
+  % #1=显示标题 #2=label
+  \needspace{3.5\baselineskip}%
+  \vspace{1.05em plus 0.25em minus 0.1em}%
+  \phantomsection
+  \label{#2}%
+  \addcontentsline{toc}{section}{#1}%
+  \markright{#1}%
+  {\noindent\Large\bfseries\sffamily\color{McNavy}#1\par}%
+  \vspace{0.18em}%
+  {\noindent\color{McRule}\hrule height 0.35pt\par}%
+  \nopagebreak\vspace{0.42em}\nopagebreak
+}
+
+\newcommand{\mcsecnotoc}[2]{%
+  % 不进目录的二级标题（用于索引字母分组等）
+  \needspace{3\baselineskip}%
+  \vspace{0.7em}%
+  \phantomsection
+  \label{#2}%
+  {\noindent\normalsize\bfseries\sffamily\color{McCrimson}#1\par}%
+  {\noindent\color{McRule}\hrule height 0.35pt\par}%
+  \nopagebreak\vspace{0.22em}\nopagebreak
+}
+
+\newcommand{\mcsubsec}[2]{%
+  \needspace{2.8\baselineskip}%
+  \vspace{0.82em plus 0.2em minus 0.08em}%
+  \phantomsection
+  \label{#2}%
+  {\noindent\large\bfseries\sffamily\color{McTeal}#1\par}%
+  \nopagebreak\vspace{0.28em}\nopagebreak
+}
+
+\newcommand{\mcsubsubsec}[2]{%
+  \needspace{2.4\baselineskip}%
+  \vspace{0.60em plus 0.15em minus 0.06em}%
+  \phantomsection
+  \label{#2}%
+  {\noindent\normalsize\bfseries\sffamily\color{McInk}#1\par}%
+  \nopagebreak\vspace{0.20em}\nopagebreak
+}
+
+% ---------- 行内代码与代码高亮宏 ----------
+\newcommand{\mcinline}[1]{%
+  \begingroup
+  \setlength{\fboxsep}{1.1pt}%
+  \colorbox{McCodeBg}{\texttt{\small\color{McNavy}#1}}%
+  \endgroup
+}
+% 目录/标题/超链接等不允许 \colorbox 的场景或普通等宽文本
+\newcommand{\mctt}[1]{\texttt{\color{McNavy}#1}}
+
+% fvextra Verbatim 内部转义与高亮宏（commandchars=\\\{\}）
+\newcommand{\mcbs}{\textbackslash}
+\newcommand{\mclb}{\{}
+\newcommand{\mcrb}{\}}
+\newcommand{\skw}[1]{\textcolor{SynKw}{\bfseries #1}}
+\newcommand{\sty}[1]{\textcolor{SynTy}{\bfseries #1}}
+\newcommand{\smac}[1]{\textcolor{SynMacro}{\bfseries #1}}
+\newcommand{\sstr}[1]{\textcolor{SynStr}{#1}}
+\newcommand{\scmt}[1]{\textcolor{SynCmt}{\itshape #1}}
+\newcommand{\snum}[1]{\textcolor{SynNum}{#1}}
+\newcommand{\sattr}[1]{\textcolor{SynAttr}{#1}}
+\newcommand{\mcboxh}{{\mcsymfont\symbol{"2500}}}
+\newcommand{\mcboxtl}{{\mcsymfont\symbol{"250C}}}
+\newcommand{\mcboxtr}{{\mcsymfont\symbol{"2510}}}
+\newcommand{\mcvmath}[1]{\mbox{\ensuremath{#1}}}
+\newcommand{\mcvsup}[1]{\mbox{\textsuperscript{#1}}}
+\newcommand{\mcvsub}[1]{\mbox{\textsubscript{#1}}}
+\newcommand{\mcvsym}[1]{\mbox{{\mcsymfont\symbol{#1}}}}
+\newcommand{\mcvipa}[1]{\mbox{{\mcipafont\symbol{#1}}}}
+
+% ---------- 代码块环境 (fvextra) ----------
+\usepackage{fvextra}
+\renewcommand{\theFancyVerbLine}{\sffamily\tiny\textcolor{McMuted}{\arabic{FancyVerbLine}}}
+\fvset{
+  tabsize=4,
+  breaklines=true,
+  breakafter={,;/()+-},
+  breaksymbolleft=\tiny\color{McMuted}\ensuremath{\hookrightarrow}\kern1pt,
+  breaksymbolsepleft=2pt,
+  fontsize=\footnotesize,
+  baselinestretch=1.08,
+  commandchars=\\\{\},
+}
+
+\newcommand{\mccodetab}[1]{%
+  \needspace{3\baselineskip}%
+  \par\vspace{0.35em}%
+  \noindent\colorbox{McCodeHead}{\strut\hspace{4pt}\scriptsize\sffamily\bfseries\color{McNavy}#1\hspace{4pt}}%
+  \par\nopagebreak\vspace{-1.5pt}\nopagebreak
+}
+
+\DefineVerbatimEnvironment{mccode}{Verbatim}{
+  frame=single,
+  rulecolor=\color{McRule},
+  framerule=0.55pt,
+  framesep=5pt,
+  xleftmargin=2pt,
+  xrightmargin=2pt,
+}
+
+\DefineVerbatimEnvironment{mcout}{Verbatim}{
+  frame=leftline,
+  rulecolor=\color{McTeal},
+  framerule=2.0pt,
+  framesep=5pt,
+  xleftmargin=6pt,
+  xrightmargin=2pt,
+}
+
+% ---------- 教学框环境 (tcolorbox) ----------
+\usepackage[most]{tcolorbox}
+\tcbuselibrary{breakable, skins}
+
+% 章首“本章内容”概览框
+\newtcolorbox{mcoverviewbox}[1][本章内容]{
+  enhanced,
+  breakable,
+  colback=McBlueBg,
+  colframe=McNavy,
+  coltitle=white,
+  fonttitle=\small\bfseries\sffamily,
+  title={#1},
+  arc=2.5pt,
+  boxrule=0.65pt,
+  left=10pt, right=10pt, top=6pt, bottom=6pt,
+  toptitle=3.5pt, bottomtitle=3.5pt,
+  before skip=6pt, after skip=10pt,
+  fontupper=\small,
+}
+
+% 级别吉祥物框
+\newtcolorbox{mcmascotbox}[1][本级吉祥物]{
+  enhanced,
+  colback=McAmberBg,
+  colframe=McAmber!40!white,
+  borderline west={3pt}{0pt}{McAmber},
+  coltitle=McAmber,
+  fonttitle=\small\bfseries\sffamily,
+  attach title to upper={\quad},
+  title={#1},
+  arc=2pt,
+  boxrule=0.45pt,
+  left=10pt, right=10pt, top=6pt, bottom=6pt,
+  before skip=4pt, after skip=8pt,
+  fontupper=\small,
+}
+
+% 要点框（Takeaway）
+\newtcolorbox{mctakeawaybox}[1][要点]{
+  enhanced,
+  breakable,
+  colback=McTealBg,
+  colframe=McTeal!28!white,
+  borderline west={3pt}{0pt}{McTeal},
+  coltitle=McTeal,
+  fonttitle=\small\bfseries\sffamily,
+  attach boxed title to top left={xshift=0pt, yshift=0pt},
+  boxed title style={empty, left=0pt, right=0pt, top=2pt, bottom=0pt},
+  title={#1},
+  arc=1.5pt,
+  boxrule=0.4pt,
+  left=9pt, right=9pt, top=2pt, bottom=5pt,
+  before skip=6pt, after skip=6pt,
+  fontupper=\small\bfseries,
+}
+
+% 普通信息 / API 说明框
+\newtcolorbox{mcinfobox}[1][说明]{
+  enhanced,
+  breakable,
+  colback=McBlueBg,
+  colframe=McBlueRule,
+  borderline west={2.8pt}{0pt}{McBlue},
+  coltitle=McNavy,
+  fonttitle=\small\bfseries\sffamily,
+  colbacktitle=McBlueBg,
+  titlerule=0.35pt,
+  titlerule style=McBlueRule,
+  title={#1},
+  arc=2pt,
+  boxrule=0.45pt,
+  left=9pt, right=9pt, top=5pt, bottom=5pt,
+  toptitle=3pt, bottomtitle=2.5pt,
+  before skip=6pt, after skip=6pt,
+  fontupper=\small,
+}
+
+% 警告框（外层可断页）
+\newtcolorbox{mcwarnbox}[1][注意]{
+  enhanced,
+  breakable,
+  colback=McAmberBg,
+  colframe=McAmber!35!white,
+  borderline west={3pt}{0pt}{McCrimson},
+  coltitle=McCrimson,
+  fonttitle=\small\bfseries\sffamily,
+  colbacktitle=McAmberBg,
+  titlerule=0.35pt,
+  titlerule style=McAmber!35!white,
+  title={#1},
+  arc=2pt,
+  boxrule=0.45pt,
+  left=9pt, right=9pt, top=5pt, bottom=5pt,
+  toptitle=3pt, bottomtitle=2.5pt,
+  before skip=6pt, after skip=6pt,
+  fontupper=\small,
+}
+
+% 嵌套警告框（不可断页，避免 tcolorbox 嵌套报错）
+\newtcolorbox{mcwarninner}[1][注意]{
+  enhanced,
+  colback=McCrimsonBg,
+  colframe=McCrimson!35!white,
+  borderline west={2.5pt}{0pt}{McCrimson},
+  coltitle=McCrimson,
+  fonttitle=\footnotesize\bfseries\sffamily,
+  attach title to upper={：\ },
+  title={#1},
+  arc=1.5pt,
+  boxrule=0.4pt,
+  left=8pt, right=8pt, top=4pt, bottom=4pt,
+  before skip=4pt, after skip=4pt,
+  fontupper=\footnotesize,
+}
+
+% 代码清单框（details 清单 X.Y）
+\newtcolorbox{mclistingbox}[1][代码清单]{
+  enhanced,
+  breakable,
+  colback=white,
+  colframe=McNavy!45!white,
+  colbacktitle=McBlueBg,
+  coltitle=McNavy,
+  fonttitle=\small\bfseries\sffamily,
+  titlerule=0.5pt,
+  titlerule style=McNavy!35!white,
+  title={#1},
+  arc=2pt,
+  boxrule=0.55pt,
+  left=6pt, right=6pt, top=4pt, bottom=4pt,
+  toptitle=3pt, bottomtitle=3pt,
+  before skip=7pt, after skip=7pt,
+}
+
+% 练习 / 挑战 / 折叠细节框
+\newtcolorbox{mcdetailsbox}[1][练习]{
+  enhanced,
+  breakable,
+  colback=McCodeBg,
+  colframe=McRule,
+  borderline west={2.5pt}{0pt}{McSlate},
+  coltitle=McSlate,
+  fonttitle=\small\bfseries\sffamily,
+  colbacktitle=McCodeBg,
+  titlerule=0.3pt,
+  titlerule style=McRule,
+  title={#1},
+  arc=1.8pt,
+  boxrule=0.4pt,
+  left=9pt, right=9pt, top=4.5pt, bottom=4.5pt,
+  toptitle=2.5pt, bottomtitle=2pt,
+  before skip=5.5pt, after skip=5.5pt,
+  fontupper=\small,
+}
+
+% 图表题注与图片容器
+\newcommand{\mcfigcaption}[1]{%
+  \par\nopagebreak\vspace{4pt}%
+  {\centering\footnotesize\sffamily\bfseries\color{McSlate}#1\par}%
+}
+\newcommand{\mctabcaption}[1]{%
+  \needspace{4\baselineskip}%
+  \par\vspace{7pt}%
+  {\noindent\small\sffamily\bfseries\color{McNavy}#1\par}%
+  \nopagebreak\vspace{2pt}\nopagebreak
+}
+
+% ---------- 超链接与 PDF 书签 ----------
+\usepackage[
+  colorlinks=true,
+  linkcolor=McBlue,
+  urlcolor=McTeal,
+  citecolor=McNavy,
+  bookmarks=true,
+  bookmarksopen=true,
+  bookmarksopenlevel=1,
+  bookmarksnumbered=false,
+  pdfstartview=FitH,
+  pdftitle={Modern C（第 3 版 · C23）中文译本},
+  pdfauthor={Jens Gustedt},
+  pdfsubject={ISO/IEC 9899:2024 (C23) Programming Language}
+]{hyperref}
+\usepackage{bookmark}
+\urlstyle{tt}

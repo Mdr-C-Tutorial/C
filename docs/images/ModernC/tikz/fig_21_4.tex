@@ -1,0 +1,35 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{modernc_style}
+\begin{document}
+\begin{tikzpicture}[mc canvas]
+  % 图 21.4：一致性模型的层次结构（Hasse 图：自下而上约束逐渐增强）
+  \tikzset{
+    mo/.style={
+      font=\ttfamily\bfseries\small,
+      text=McStdTag,
+      inner xsep=5pt,
+      inner ysep=3.5pt,
+    },
+    hedge/.style={draw=McInk, line width=0.85pt},
+  }
+
+  \node[mo] (seq) at ( 0.00, 4.40) {memory\_order\_seq\_cst};
+  \node[mo] (ar)  at ( 0.00, 3.30) {memory\_order\_acq\_rel};
+  \node[mo] (acq) at (-2.45, 2.15) {memory\_order\_acquire};
+  \node[mo] (rel) at ( 2.45, 1.60) {memory\_order\_release};
+  \node[mo] (con) at (-2.45, 1.05) {memory\_order\_consume};
+  \node[mo] (rlx) at ( 0.00, 0.00) {memory\_order\_relaxed};
+
+  \draw[hedge] (seq) -- (ar);
+  \draw[hedge] (ar)  -- (acq);
+  \draw[hedge] (ar)  -- (rel);
+  \draw[hedge] (acq) -- (con);
+  \draw[hedge] (con) -- (rlx);
+  \draw[hedge] (rel) -- (rlx);
+
+  % 右侧极简约束强度指示轴
+  \draw[-{Stealth[length=4.8pt,width=3.4pt]}, draw=McMuted, line width=0.7pt]
+    (5.05, 0.15) -- (5.05, 4.25)
+    node[midway, rotate=90, below=3pt, font=\scriptsize, text=McMuted] {约束由弱到强};
+\end{tikzpicture}
+\end{document}

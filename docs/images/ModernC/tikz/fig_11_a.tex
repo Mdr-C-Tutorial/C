@@ -1,0 +1,11 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{modernc_style}
+\begin{document}
+\begin{tikzpicture}[mc canvas]
+  \node[font=\ttfamily\small] (p0) at (0, 0) {\cid{p0}};
+  \node[mc box, fill=McBlueFill!45, minimum width=2.3cm, minimum height=0.62cm, font=\ttfamily\small]
+    (obj) at (3.25, 0) {\ckw{double}};
+  \node[above=2pt of obj, font=\scriptsize, text=McMuted] {（未命名对象）};
+  \draw[mc arrow] (p0.east) -- (obj.west);
+\end{tikzpicture}
+\end{document}

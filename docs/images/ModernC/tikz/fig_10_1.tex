@@ -1,0 +1,85 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{modernc_style}
+\begin{document}
+\begin{tikzpicture}[mc canvas]
+  % Doxygen memitem 卡片（纯矢量重绘，留足右侧边距）
+  \path[fill=black!10, rounded corners=3pt] (0.09, -0.09) rectangle (14.69, 8.31);
+  \draw[draw=DoxBorder, line width=0.8pt, fill=white, rounded corners=2pt]
+    (0, 0) rectangle (14.6, 8.4);
+
+  % 顶部标题栏 memproto
+  \shade[top color=DoxHeadTop, bottom color=DoxHeadBot]
+    (0.02, 7.12) rectangle (14.58, 8.38);
+  \draw[draw=DoxBorder, line width=0.65pt] (0, 7.12) -- (14.6, 7.12);
+  \node[anchor=west, font=\ttfamily\footnotesize\bfseries, text=McStdTy, align=left] at (0.30, 7.75) {%
+    double heron ( double {\color{DoxParam}a},\\
+    \phantom{double heron ( }signed {\color{DoxParam}k}\\
+    \phantom{double heron })\,%
+  };
+
+  % 说明正文
+  \node[anchor=west, font=\scriptsize, text=McInk] at (0.35, 6.72)
+    {use the Heron process to approximate \texttt{a} to the power of \texttt{1/k}};
+  \node[anchor=west, font=\scriptsize, text=McInk] at (0.35, 6.38)
+    {Or in other words this computes the kth root of \textit{a}. As a special feature, if \textit{k} is \texttt{-1} it computes the multiplicative inverse of \textit{a}.};
+
+  \node[anchor=west, font=\scriptsize\bfseries, text=McInk] at (0.35, 5.95) {Parameters};
+  \node[anchor=west, font=\ttfamily\scriptsize\bfseries, text=McInk] at (0.85, 5.62) {a};
+  \node[anchor=west, font=\scriptsize, text=McInk] at (1.55, 5.62) {must be greater than 0.0};
+  \node[anchor=west, font=\ttfamily\scriptsize\bfseries, text=McInk] at (0.85, 5.30) {k};
+  \node[anchor=west, font=\scriptsize, text=McInk] at (1.55, 5.30) {should not be 0 and otherwise be between \texttt{DBL\_MIN\_EXP*FLT\_RDXRDX} and \texttt{DBL\_MAX\_EXP*FLT\_RDXRDX}.};
+
+  \node[anchor=west, font=\scriptsize, text=McInk] at (0.35, 4.86)
+    {Definition at line {\bfseries\color{DoxLink}194} of file {\bfseries\color{DoxLink}heron\_k.c}.};
+  \node[anchor=west, font=\scriptsize, text=McInk] at (0.35, 4.54)
+    {References {\bfseries\color{DoxLink}expk()}, {\bfseries\color{DoxLink}heron()}, and {\bfseries\color{DoxLink}heron1()}.};
+  \node[anchor=west, font=\scriptsize, text=McInk] at (0.35, 4.22)
+    {Referenced by {\bfseries\color{DoxLink}heron()}, and {\bfseries\color{DoxLink}main()}.};
+
+  % ---- 图 1：Call graph ----
+  \node[anchor=west, font=\scriptsize, text=McInk] at (0.35, 3.82)
+    {Here is the call graph for this function:};
+
+  \tikzset{
+    dgnode/.style={draw=McBorder, line width=0.55pt, fill=white, font=\ttfamily\fontsize{6.8}{8}\selectfont,
+                   inner xsep=5pt, inner ysep=3.2pt, minimum height=0.46cm},
+    dgcur/.style={dgnode, fill=black!22, font=\ttfamily\bfseries\fontsize{6.8}{8}\selectfont},
+    dgedge/.style={-{Stealth[length=4.5pt, width=3.4pt]}, draw=DoxEdge, line width=0.65pt},
+  }
+
+  \node[dgcur]  (g1_heron) at (1.15, 2.55) {heron};
+  \node[dgnode] (g1_expk)  at (2.85, 2.95) {expk};
+  \node[dgnode] (g1_erec)  at (4.75, 2.95) {expk\_rec};
+  \node[dgnode] (g1_h1)    at (4.75, 2.15) {heron1};
+  \node[dgnode] (g1_exp2)  at (7.55, 2.95) {expk2};
+  \node[dgnode] (g1_dir)   at (7.55, 2.15) {heron1\_estimate\_dir};
+  \node[dgnode] (g1_d05)   at (11.25, 2.48) {heron1\_estimate\_dir\_05};
+  \node[dgnode] (g1_d10)   at (11.25, 1.82) {heron1\_estimate\_dir\_10};
+
+  % 自环
+  \draw[dgedge] (g1_heron.70) .. controls +(0.15,0.48) and +(-0.15,0.48) .. (g1_heron.110);
+  \draw[dgedge] (g1_erec.110) .. controls +(-0.15,0.48) and +(0.15,0.48) .. (g1_erec.70);
+  % 调用边
+  \draw[dgedge] (g1_heron.east) -- (g1_expk.west);
+  \draw[dgedge] (g1_heron.south east) -- (g1_h1.west);
+  \draw[dgedge] (g1_expk.east) -- (g1_erec.west);
+  \draw[dgedge] (g1_expk.south east) -- (g1_h1.north west);
+  \draw[dgedge] (g1_erec.east) -- (g1_exp2.west);
+  \draw[dgedge] (g1_h1.east) -- (g1_dir.west);
+  \draw[dgedge] (g1_dir.east) -- (g1_d05.west);
+  \draw[dgedge] (g1_dir.east) -- (g1_d10.west);
+
+  % ---- 图 2：Caller graph（箭头从右指向左） ----
+  \node[anchor=west, font=\scriptsize, text=McInk] at (0.35, 1.32)
+    {Here is the caller graph for this function:};
+
+  \node[dgcur]  (g2_cur)  at (4.55, 0.42) {heron};
+  \node[dgnode] (g2_mid)  at (6.65, 0.80) {heron};
+  \node[dgnode] (g2_main) at (8.75, 0.42) {main};
+
+  \draw[dgedge] (g2_mid.70) .. controls +(0.15,0.44) and +(-0.15,0.44) .. (g2_mid.110);
+  \draw[dgedge] (g2_mid.west) -- (g2_cur.north east);
+  \draw[dgedge] (g2_main.north west) -- (g2_mid.east);
+  \draw[dgedge] (g2_main.west) -- (g2_cur.east);
+\end{tikzpicture}
+\end{document}

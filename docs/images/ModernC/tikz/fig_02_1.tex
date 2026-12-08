@@ -1,0 +1,75 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{modernc_style}
+\begin{document}
+\begin{tikzpicture}[mc canvas]
+  % ---- 左框：进程启动 ----
+  \draw[draw=McBorder, line width=0.8pt, fill=McBlueFill!55, rounded corners=2pt]
+    (0, 0) rectangle (1.75, 5.75);
+  \node[rotate=90, anchor=south, font=\small\bfseries, text=McInk]
+    at (-0.14, 2.875) {进程启动};
+  \node[anchor=center, font=\ttfamily\small, inner sep=2pt] (startup_main)
+    at (0.875, 2.875) {\cfn{main}\ctt{();}};
+
+  % ---- 中框：程序代码（与右框彻底分离不重叠） ----
+  \draw[draw=McSoftBorder, line width=0.65pt, fill=McBoxFill, rounded corners=2pt]
+    (2.95, -0.35) rectangle (11.55, 5.25);
+  \node[anchor=north west, font=\footnotesize\bfseries, text=McMuted]
+    at (2.95, -0.44) {程序代码};
+
+  % 代码逐行排版
+  \begin{scope}[every node/.style={anchor=west, font=\ttfamily\scriptsize, inner sep=1pt}]
+    \node (m_main)  at (3.20, 4.90) {\ckw{int} \cfn{main}\ctt{(}\ckw{int} \cid{argc}\ctt{,} \cattr{[[maybe\_unused]]} \ckw{char}\ctt{*} \cid{argv}\ctt{[}\cid{argc}\ctt{+1]) \{}};
+    \node           at (3.52, 4.52) {\ccmt{// 声明}};
+    \node           at (3.52, 4.20) {\ckw{double} \cid{A}\ctt{[5] = \{}};
+    \node           at (3.86, 3.88) {\ctt{[0] = 9.0,}};
+    \node           at (3.86, 3.58) {\ctt{[1] = 2.9,}};
+    \node           at (3.86, 3.28) {\ctt{[4] = 3.E+25,}};
+    \node           at (3.86, 2.98) {\ctt{[3] = .00007,}};
+    \node           at (3.52, 2.68) {\ctt{\};}};
+
+    \node           at (3.52, 2.28) {\ccmt{// 执行计算}};
+    \node           at (3.52, 1.96) {\ckw{for} \ctt{(}\cty{size\_t} \cid{i} \ctt{= 0;} \cid{i} \ctt{< 5; ++}\cid{i}\ctt{) \{}};
+    \node (m_pf)    at (3.86, 1.64) {\cfn{printf}\ctt{(}\cstr{"element\vissp\%zu\vissp{}is\vissp\%g,\vissp\textbackslash{}tits\vissp{}square\vissp{}is\vissp\%g\textbackslash{}n"}\ctt{,}};
+    \node           at (5.38, 1.34) {\cid{i}\ctt{,}};
+    \node           at (5.38, 1.06) {\cid{A}\ctt{[}\cid{i}\ctt{],}};
+    \node (m_pfend) at (5.38, 0.78) {\cid{A}\ctt{[}\cid{i}\ctt{]*}\cid{A}\ctt{[}\cid{i}\ctt{]);}};
+    \node           at (3.52, 0.48) {\ctt{\}}};
+    \node (m_ret)   at (3.52, 0.12) {\ckw{return} \cmac{EXIT\_SUCCESS}\ctt{;}};
+    \node           at (3.20, -0.16) {\ctt{\}}};
+  \end{scope}
+
+  % ---- 右框：C 标准库 ----
+  \draw[draw=McBorder, line width=0.8pt, fill=McGreenFill!55, rounded corners=2pt]
+    (12.80, -0.35) rectangle (17.70, 5.75);
+  \node[rotate=-90, anchor=south, font=\small\bfseries, text=McInk]
+    at (17.85, 2.70) {C 标准库};
+  \node[anchor=west, font=\ttfamily\scriptsize, inner sep=1pt] (lib_pf)
+    at (13.00, 5.25) {\ckw{int} \cfn{printf}\ctt{(}\ckw{char const} \cid{fmt}\ctt{[], ...) \{}};
+  \node[font=\scriptsize, text=McMuted] at (15.25, 2.70) {$\vdots$};
+  \node[anchor=west, font=\ttfamily\scriptsize, inner sep=1pt] (lib_ret)
+    at (13.27, 0.30) {\ckw{return} \cid{something}\ctt{;}};
+  \node[anchor=west, font=\ttfamily\scriptsize, inner sep=1pt]
+    at (13.00, -0.02) {\ctt{\}}};
+
+  % ---- 4 条控制流箭头 ----
+  % 1. 启动 -> main
+  \draw[mc thick arrow, color=McAccentBlue]
+    (startup_main.north) .. controls (1.05, 4.55) and (1.95, 4.90) .. (m_main.west)
+    node[pos=0.62, above=2pt, fill=white, inner sep=1.2pt, rounded corners=1pt, font=\scriptsize\bfseries, text=McAccentBlue] {调用};
+
+  % 2. main -> printf（绕右侧通道平滑上行，绝不压挡代码）
+  \draw[mc thick arrow, color=McAccentBlue, shorten >=3pt]
+    ([xshift=2pt]m_pf.east) .. controls (12.15, 1.64) and (11.95, 5.25) .. (lib_pf.west)
+    node[pos=0.52, fill=white, inner sep=1.5pt, rounded corners=1pt, font=\scriptsize\bfseries, text=McAccentBlue] {调用};
+
+  % 3. printf -> main
+  \draw[mc thick arrow, color=McStdFn]
+    (12.80, 0.30) -- ([xshift=4pt]m_pfend.east)
+    node[pos=0.30, above=2pt, sloped, font=\scriptsize\bfseries, text=McStdFn, fill=white, inner sep=1pt] {返回};
+
+  % 4. main -> 启动
+  \draw[mc thick arrow, color=McStdFn]
+    ([xshift=-2pt]m_ret.west) .. controls (2.25, 0.12) and (1.85, 1.25) .. (startup_main.south east)
+    node[pos=0.45, fill=white, inner sep=1.2pt, rounded corners=1pt, font=\scriptsize\bfseries, text=McStdFn] {返回};
+\end{tikzpicture}
+\end{document}

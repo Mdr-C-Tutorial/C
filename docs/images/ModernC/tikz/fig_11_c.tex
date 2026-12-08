@@ -1,0 +1,17 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{modernc_style}
+\begin{document}
+\begin{tikzpicture}[mc canvas]
+  \node[font=\ttfamily\small] (p0) at (0, 0) {\cid{p0}};
+  \node[mc box, fill=McBlueFill!45, minimum width=2.55cm, minimum height=0.62cm, font=\ttfamily\small]
+    (d0) at (2.85, 0) {\ckw{double}\;\ctt{10}};
+  \node[above=1pt of d0, font=\ttfamily\scriptsize] {\cid{d0}};
+  \draw[mc arrow] (p0.east) -- (d0.west);
+
+  \node[mc box, fill=McGreenFill!50, minimum width=2.55cm, minimum height=0.62cm, font=\ttfamily\small]
+    (d1) at (7.65, 0) {\ckw{double}\;\ctt{3.5}};
+  \node[above=1pt of d1, font=\ttfamily\scriptsize] {\cid{d1}};
+  \node[font=\ttfamily\small] (p1) at (10.50, 0) {\cid{p1}};
+  \draw[mc arrow] (p1.west) -- (d1.east);
+\end{tikzpicture}
+\end{document}

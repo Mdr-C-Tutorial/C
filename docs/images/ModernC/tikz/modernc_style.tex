@@ -1,0 +1,116 @@
+% 共享样式：《Modern C》（第 3 版，C23）中文版 TikZ 矢量插图
+% 既可供 standalone 编译为纯路径 SVG（VitePress 亮/暗模式自适应白底），
+% 也可直接被 XeLaTeX 书稿 \input 复用。
+\usepackage{xeCJK}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{
+  arrows.meta,
+  positioning,
+  calc,
+  fit,
+  shapes.geometric,
+  shapes.arrows,
+  backgrounds,
+  decorations.pathreplacing,
+  patterns
+}
+
+% 字体配置（思源黑体 Noto Sans CJK SC，缺失时回落微软雅黑）
+\IfFontExistsTF{NotoSansCJKsc-Regular.otf}{%
+  \setCJKmainfont[
+    UprightFont=NotoSansCJKsc-Regular.otf,
+    BoldFont=NotoSansCJKsc-Bold.otf
+  ]{NotoSansCJKsc-Regular.otf}
+  \setCJKsansfont[
+    UprightFont=NotoSansCJKsc-Regular.otf,
+    BoldFont=NotoSansCJKsc-Bold.otf
+  ]{NotoSansCJKsc-Regular.otf}
+}{%
+  \setCJKmainfont[BoldFont=Microsoft YaHei Bold]{Microsoft YaHei}
+  \setCJKsansfont[BoldFont=Microsoft YaHei Bold]{Microsoft YaHei}
+}
+\setmainfont{Segoe UI}
+\setsansfont{Segoe UI}
+\setmonofont[Scale=0.92]{Consolas}
+
+% 统一 Modern C 语义配色
+\definecolor{McBg}{HTML}{FFFFFF}
+\definecolor{McInk}{HTML}{1E293B}
+\definecolor{McMuted}{HTML}{64748B}
+\definecolor{McBorder}{HTML}{334155}
+\definecolor{McSoftBorder}{HTML}{94A3B8}
+\definecolor{McBoxFill}{HTML}{F8FAFC}
+\definecolor{McAccentBlue}{HTML}{1D4ED8}
+\definecolor{McBlueFill}{HTML}{EFF6FF}
+\definecolor{McKw}{HTML}{0F172A}       % C 关键字
+\definecolor{McStdFn}{HTML}{047857}    % 标准库函数 & main
+\definecolor{McStdTy}{HTML}{1E40AF}    % 标准库 typedef (size_t, time_t, int32_t)
+\definecolor{McStdTag}{HTML}{7E22CE}   % 标准库结构体标签/成员
+\definecolor{McMacro}{HTML}{B91C1C}    % 宏 (EXIT_SUCCESS 等)
+\definecolor{McIdent}{HTML}{1E4D8C}    % 用户标识符/函数/成员
+\definecolor{McComment}{HTML}{64748B}  % 注释
+\definecolor{McStr}{HTML}{9A3412}      % 字符串字面量
+\definecolor{McPad}{HTML}{CBD5E1}      % 结构体填充字节
+\definecolor{McWarnRed}{HTML}{DC2626}  % 失精度/危险/警告箭头
+\definecolor{McAmber}{HTML}{D97706}
+\definecolor{McAmberFill}{HTML}{FFFBEB}
+\definecolor{McGreenFill}{HTML}{ECFDF5}
+\definecolor{McPurpleFill}{HTML}{FAF5FF}
+\definecolor{McRedFill}{HTML}{FEF2F2}
+\definecolor{DoxBorder}{HTML}{A8B8D9}
+\definecolor{DoxHeadTop}{HTML}{EBF0F8}
+\definecolor{DoxHeadBot}{HTML}{D5DFEE}
+\definecolor{DoxLink}{HTML}{2B4C8C}
+\definecolor{DoxParam}{HTML}{7F1D1D}
+\definecolor{DoxEdge}{HTML}{1E3A8A}
+
+% 语法高亮便捷宏
+\newcommand{\ckw}[1]{\texttt{\bfseries\color{McKw}#1}}
+\newcommand{\cfn}[1]{\texttt{\bfseries\color{McStdFn}#1}}
+\newcommand{\cty}[1]{\texttt{\bfseries\color{McStdTy}#1}}
+\newcommand{\ctag}[1]{\texttt{\bfseries\color{McStdTag}#1}}
+\newcommand{\cmac}[1]{\texttt{\bfseries\color{McMacro}#1}}
+\newcommand{\cid}[1]{\texttt{\color{McIdent}#1}}
+\newcommand{\ccmt}[1]{\texttt{\color{McComment}#1}}
+\newcommand{\cstr}[1]{\texttt{\color{McStr}#1}}
+\newcommand{\ctt}[1]{\texttt{\color{McInk}#1}}
+\newcommand{\cattr}[1]{\texttt{\color{McStdTag}#1}}
+\newcommand{\vissp}{\hspace{0.06em}\tikz[baseline=-0.05ex]\draw[McMuted,line width=0.42pt](0,0.28ex)--(0,0)--(0.44em,0)--(0.44em,0.28ex);\hspace{0.06em}}
+
+% 通用 TikZ 样式（含纯白底背景层，确保暗黑模式下清晰可读）
+\tikzset{
+  mc canvas/.style={
+    show background rectangle,
+    background rectangle/.style={fill=McBg, draw=none, rounded corners=3pt},
+    inner frame sep=6pt,
+    >=Stealth,
+    font=\small\sffamily,
+    text=McInk,
+  },
+  mc box/.style={
+    draw=McBorder, line width=0.65pt, fill=white, rounded corners=2pt,
+    inner sep=5pt, text=McInk,
+  },
+  mc softbox/.style={
+    draw=McSoftBorder, line width=0.55pt, fill=McBoxFill, rounded corners=2pt,
+    inner sep=5pt, text=McInk,
+  },
+  mc arrow/.style={
+    -{Stealth[length=5.5pt, width=4.2pt]}, line width=0.95pt, color=McInk,
+  },
+  mc thick arrow/.style={
+    -{Stealth[length=6.5pt, width=5pt]}, line width=1.25pt, color=McInk,
+  },
+  mc red arrow/.style={
+    -{Stealth[length=5.5pt, width=4.2pt]}, line width=0.95pt, color=McWarnRed,
+  },
+  mc dash arrow/.style={
+    -{Stealth[length=5.5pt, width=4.2pt]}, line width=0.9pt, dash pattern=on 4pt off 2pt on 1pt off 2pt, color=McInk,
+  },
+  mc pad/.style={
+    fill=McPad, draw=McSoftBorder, line width=0.4pt,
+    font=\ttfamily\scriptsize, text=McInk, inner sep=2pt,
+  },
+}

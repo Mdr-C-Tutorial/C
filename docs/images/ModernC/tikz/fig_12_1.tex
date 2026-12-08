@@ -1,0 +1,76 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{modernc_style}
+\begin{document}
+\begin{tikzpicture}[mc canvas]
+  % 4 列网格中心 x 坐标
+  \def\ca{4.45}
+  \def\cb{6.75}
+  \def\cc{9.05}
+  \def\cd{11.35}
+  \def\cmid{7.90}
+
+  % Row 1: 语义类型
+  \node[anchor=east, font=\small\bfseries, text=McInk] at (2.85, 8.20) {语义类型};
+  \node[mc box, fill=McBlueFill!55, minimum width=6.2cm, inner ysep=6pt] (r1) at (\cmid, 8.20)
+    {\cty{int32\_t}\quad $-b_{31}2^{31} + \displaystyle\sum_{i=0}^{30} b_i 2^i$};
+
+  % Row 2: 基本类型
+  \node[anchor=east, font=\small\bfseries, text=McInk] at (2.85, 6.05) {基本类型};
+  \node[mc box, fill=McBoxFill, minimum width=6.2cm, inner ysep=6pt] (r2) at (\cmid, 6.05)
+    {\ckw{signed int}\quad $-b_{31}2^{31} + \displaystyle\sum_{i=0}^{30} b_i 2^i$};
+
+  % Gap 1: typedef（严格锚定在节点边框之间）
+  \draw[{Stealth[length=4.5pt]}-{Stealth[length=4.5pt]}, line width=0.75pt, McBorder, shorten <=1.5pt, shorten >=1.5pt]
+    (r1.south) -- node[fill=white, inner xsep=4pt, inner ysep=1.2pt, font=\footnotesize]{\ckw{typedef}} (r2.north);
+
+  % Row 3: 二进制表示（降序 [3]..[0]）
+  \node[anchor=east, font=\small\bfseries, text=McInk] at (2.85, 3.85) {二进制表示};
+  \foreach \x/\idx/\bits in {\ca/3/{b_{31}\cdots b_{24}}, \cb/2/{b_{23}\cdots b_{16}}, \cc/1/{b_{15}\cdots b_{8}}, \cd/0/{b_{7}\cdots b_{0}}} {
+    \node[mc box, fill=McGreenFill!45, minimum width=1.90cm, minimum height=0.64cm] (bin\idx) at (\x, 3.85) {$\bits$};
+    \node[above=1.5pt of bin\idx, font=\ttfamily\scriptsize, text=McMuted] {[\idx]};
+  }
+
+  % Gap 2: 符号表示（严格锚定在 r2.south 与 [2]/[1] 上方之间）
+  \draw[{Stealth[length=4.5pt]}-{Stealth[length=4.5pt]}, line width=0.75pt, McBorder, shorten <=1.5pt, shorten >=1.5pt]
+    (r2.south) -- node[fill=white, inner xsep=4pt, inner ysep=1.2pt, font=\scriptsize, text=McMuted]{符号表示} (\cmid, 4.46);
+
+  % Gap 3: 字节序
+  \draw[{Stealth[length=4.5pt]}-{Stealth[length=4.5pt]}, line width=0.75pt, McBorder, shorten <=1.5pt, shorten >=1.5pt]
+    (\cmid, 3.52) -- node[fill=white, inner xsep=4pt, inner ysep=1.2pt, font=\scriptsize, text=McMuted]{字节序（小端）} (\cmid, 2.74);
+
+  % Row 4: 对象表示（升序 [0]..[3]）
+  \node[anchor=east, font=\small\bfseries, text=McInk] at (2.85, 2.18) {对象表示};
+  \foreach \x/\idx in {\ca/0, \cb/1, \cc/2, \cd/3} {
+    \node[mc box, fill=McAmberFill!55, minimum width=2.02cm, minimum height=0.58cm, font=\scriptsize] (obj\idx) at (\x, 2.18) {\ckw{unsigned char}};
+    \node[above=1pt of obj\idx, font=\ttfamily\scriptsize, text=McMuted] {[\idx]};
+  }
+
+  % Gap 4: unsigned char[4]
+  \node[anchor=east, font=\ttfamily\scriptsize] at (2.85, 1.56) {\ckw{unsigned char}\ctt{[4]}};
+  \foreach \x/\idx in {\ca/0, \cb/1, \cc/2, \cd/3} {
+    \draw[{Stealth[length=3.8pt]}-{Stealth[length=3.8pt]}, line width=0.65pt, McBorder]
+      (\x, 1.88) -- (\x, 1.38);
+    \node[font=\ttfamily\scriptsize, text=McMuted, inner sep=0.5pt] at (\x+0.26, 1.63) {+\idx};
+  }
+
+  % Row 5: 存储实例
+  \node[anchor=east, font=\small\bfseries, text=McInk] at (2.85, 1.06) {存储实例};
+  \foreach \x/\idx in {\ca/0, \cb/1, \cc/2, \cd/3} {
+    \node[mc box, fill=white, minimum width=1.45cm, minimum height=0.52cm, font=\scriptsize\itshape] (sto\idx) at (\x, 1.06) {byte};
+  }
+
+  % Gap 5: void*
+  \node[anchor=east, font=\ttfamily\scriptsize] at (2.85, 0.48) {\ckw{void}\ctt{*}};
+  \foreach \x/\idx in {\ca/0, \cb/1, \cc/2, \cd/3} {
+    \draw[{Stealth[length=3.8pt]}-{Stealth[length=3.8pt]}, line width=0.65pt, McBorder]
+      (\x, 0.79) -- (\x, 0.29);
+    \node[font=\ttfamily\scriptsize, text=McMuted, inner sep=0.5pt] at (\x+0.26, 0.54) {+\idx};
+  }
+
+  % Row 6: 操作系统/物理内存
+  \node[anchor=east, font=\small\bfseries, text=McInk] at (2.85, -0.02) {操作系统 / 物理内存};
+  \foreach \x/\idx in {\ca/0, \cb/1, \cc/2, \cd/3} {
+    \node[mc box, fill=McPurpleFill!45, minimum width=1.45cm, minimum height=0.52cm, font=\scriptsize\itshape] (phy\idx) at (\x, -0.02) {byte};
+  }
+\end{tikzpicture}
+\end{document}

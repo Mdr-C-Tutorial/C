@@ -1,0 +1,89 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{modernc_style}
+\begin{document}
+\begin{tikzpicture}[mc canvas, x=1.22cm, y=1.18cm]
+  % 图 20.3：输入线程与绘制线程间由 L->mtx 和 L->draw 管理的控制流
+  \definecolor{ThRed}{HTML}{DC2626}
+  \definecolor{ThBlue}{HTML}{1D4ED8}
+  \definecolor{CsGray}{HTML}{CBD5E1}
+
+  \tikzset{
+    opencirc/.style={circle, draw=McInk, line width=0.65pt, fill=white, minimum size=4.6pt, inner sep=0pt},
+    dashconn/.style={dashed, line width=0.6pt, color=McInk!85},
+  }
+
+  % 左侧泳道标签
+  \node[anchor=east, font=\footnotesize\bfseries, text=McInk] at (-0.24, 3.53) {输入线程};
+  \node[anchor=east, font=\footnotesize] at (-0.24, 2.68) {\cid{L->draw}};
+  \node[anchor=east, font=\footnotesize] at (-0.24, 1.75) {\cid{L->mtx}};
+  \node[anchor=east, font=\footnotesize\bfseries, text=McInk] at (-0.24, 0.00) {绘制线程};
+
+  % 临界区灰色底条（置于线程线后方）
+  \fill[CsGray] (6.00, 3.35) rectangle (7.16, 3.71);
+  \fill[CsGray] (1.91, -0.18) rectangle (8.33, 0.18);
+
+  % 条件变量与互斥量关联斜线框（置于 L->mtx / L->draw 后方）
+  \fill[pattern=north west lines, pattern color=McSoftBorder!70]
+    (3.83, 1.38) rectangle (7.58, 1.94);
+  \draw[draw=McBorder, line width=0.55pt] (3.83, 1.38) rectangle (7.58, 1.94);
+
+  % ---- 1. 输入线程 (Y = 3.53, 红色) ----
+  \draw[ThRed, line width=0.95pt, -{Stealth[length=4.8pt,width=3.5pt]}] (0.00, 3.53) -- (0.10, 3.53);
+  \draw[ThRed, line width=0.95pt, -{Stealth[length=4.5pt,width=3.3pt]}] (0.00, 3.53) -- (5.38, 3.53);
+  \draw[ThRed, line width=0.95pt, dotted] (5.38, 3.53) -- (6.00, 3.53);
+  \node[font=\scriptsize, text=McInk] at (5.69, 3.92) {互斥等待};
+  \draw[ThRed, line width=0.95pt, -{Stealth[length=4.2pt,width=3.0pt]}] (6.00, 3.53) -- (6.12, 3.53);
+  \draw[ThRed, line width=0.95pt, -{Stealth[length=4.8pt,width=3.5pt]}] (6.00, 3.53) -- (9.80, 3.53);
+
+  % ---- 3. L->mtx 粗横条 (Y = 1.75) ----
+  \draw[McInk,  line width=2.2pt] (0.00, 1.75) -- (1.67, 1.75);
+  \draw[ThBlue, line width=2.2pt] (1.67, 1.75) -- (4.00, 1.75);
+  \draw[McInk,  line width=2.2pt] (4.00, 1.75) -- (5.75, 1.75);
+  \draw[ThRed,  line width=2.2pt] (5.75, 1.75) -- (7.50, 1.75);
+  \draw[ThBlue, line width=2.2pt] (7.50, 1.75) -- (9.00, 1.75);
+  \draw[McInk,  line width=2.2pt] (9.00, 1.75) -- (10.00, 1.75);
+
+  % ---- 2. L->draw 粗黑平滑曲线 ----
+  \draw[McInk, line width=1.65pt]
+    plot[smooth, tension=0.65] coordinates {
+      (0.05, 2.68) (1.60, 2.44) (2.55, 2.18) (3.16, 1.78)
+      (3.91, 1.51) (5.30, 1.54) (6.67, 1.58) (7.50, 1.65)
+      (8.12, 1.84) (8.75, 2.38) (9.35, 2.58) (9.85, 2.68)
+    };
+
+  % ---- 4. 绘制线程 (Y = 0.00, 蓝色) ----
+  \draw[ThBlue, line width=0.95pt, -{Stealth[length=4.8pt,width=3.5pt]}] (0.00, 0.00) -- (0.10, 0.00);
+  \draw[ThBlue, line width=0.95pt, -{Stealth[length=4.5pt,width=3.3pt]}] (0.00, 0.00) -- (1.05, 0.00);
+  \draw[ThBlue, line width=0.95pt, dotted] (1.05, 0.00) -- (1.92, 0.00);
+  \node[font=\scriptsize, text=McInk] at (1.48, -0.38) {互斥等待};
+  \draw[ThBlue, line width=0.95pt] (1.92, 0.00) -- (3.38, 0.00);
+  \draw[ThBlue, line width=0.95pt, dash pattern=on 4pt off 2.5pt] (3.38, 0.00) -- (6.83, 0.00);
+  \node[font=\scriptsize, text=McInk] at (5.10, -0.38) {条件等待};
+  \draw[ThBlue, line width=0.95pt, dotted] (6.83, 0.00) -- (7.92, 0.00);
+  \node[font=\scriptsize, text=McInk] at (7.38, -0.38) {互斥等待};
+  \draw[ThBlue, line width=0.95pt, -{Stealth[length=4.8pt,width=3.5pt]}] (7.92, 0.00) -- (9.98, 0.00);
+
+  % ---- 虚线连接与旋转函数标签 ----
+  \draw[dashconn] (1.05, 0.00) -- node[above=2pt, sloped, font=\scriptsize]{\cfn{mtx\_lock}} (1.67, 1.75);
+  \draw[dashconn] (1.67, 1.75) -- (1.92, 0.00);
+
+  \draw[dashconn] (3.38, 0.00) -- node[above=2pt, sloped, pos=0.45, font=\scriptsize]{\cfn{cnd\_wait}} (3.91, 1.51) -- (4.00, 1.75);
+
+  \draw[dashconn] (5.38, 3.53) -- node[below=2pt, sloped, font=\scriptsize]{\cfn{mtx\_lock}} (5.75, 1.75);
+  \draw[dashconn] (5.75, 1.75) -- (6.00, 3.53);
+
+  \draw[dashconn] (6.41, 3.53) -- node[below=2pt, sloped, pos=0.46, font=\scriptsize]{\cfn{cnd\_signal}} (6.67, 1.58) -- (6.83, 0.00);
+
+  \draw[dashconn] (7.16, 3.53) -- node[below=2pt, sloped, pos=0.48, font=\scriptsize]{\cfn{mtx\_unlock}} (7.50, 1.75) -- (7.92, 0.00);
+
+  \draw[dashconn] (8.33, 0.00) -- node[above=2pt, sloped, font=\scriptsize]{\cfn{mtx\_unlock}} (9.00, 1.75);
+
+  % ---- 8 个白底黑边空心圆 ----
+  \foreach \x in {1.67, 4.00, 5.75, 7.50, 9.00} {
+    \node[opencirc] at (\x, 1.75) {};
+  }
+  \node[opencirc] at (3.91, 1.51) {};
+  \node[opencirc] at (6.67, 1.58) {};
+  \node[opencirc] at (6.83, 0.00) {};
+\end{tikzpicture}
+\end{document}

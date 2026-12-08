@@ -1,0 +1,60 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{modernc_style}
+\begin{document}
+\begin{tikzpicture}[mc canvas]
+  % 节点
+  \node[mc box, minimum width=2.0cm, minimum height=0.72cm, fill=McBlueFill!50] (charbuf) at (1.1, 3.6) {\ckw{char}\ctt{[]}};
+  \node[mc box, minimum width=2.1cm, minimum height=0.72cm, fill=McPurpleFill!50] (tm) at (1.1, 1.0) {\ckw{struct} \ctag{tm}};
+
+  % 系统时钟源节点（空心环）
+  \node[circle, draw=McInk, line width=1.6pt, fill=white, minimum size=0.30cm, inner sep=0pt] (clk) at (4.85, 3.55) {};
+  \node[above=3pt of clk, font=\scriptsize, text=McMuted] {系统当前时间};
+
+  % struct timespec 虚线容器
+  \draw[dashed, draw=McBorder, line width=0.75pt, fill=McBoxFill, rounded corners=3pt]
+    (4.65, -0.15) rectangle (8.35, 2.05);
+  \node[font=\ttfamily\footnotesize] at (6.50, 1.72) {\ckw{struct} \ctag{timespec}};
+
+  \node[mc box, minimum width=3.1cm, minimum height=0.62cm, fill=white] (tvsec) at (6.50, 1.0) {\cty{time\_t} \ctag{tv\_sec}};
+  \node[mc box, minimum width=3.1cm, minimum height=0.60cm, fill=white] (tvnsec) at (6.50, 0.30) {\ckw{long} \ctag{tv\_nsec}};
+
+  \node[mc box, minimum width=1.9cm, minimum height=0.72cm, fill=McGreenFill!50] (dbl) at (10.95, 1.0) {\ckw{double}};
+
+  % 8 条转换箭头
+  % 1. struct tm -> char[]
+  \draw[mc arrow] (tm.north) -- node[left=3pt, rotate=90, anchor=south, font=\scriptsize]{\cfn{asctime}}
+                               node[right=3pt, rotate=90, anchor=north, font=\scriptsize]{\cfn{strftime}} (charbuf.south);
+
+  % 2. tv_sec -> char[]
+  \draw[mc arrow] (tvsec.north west) -- node[above=2pt, sloped, font=\scriptsize]{\cfn{ctime}} (charbuf.south east);
+
+  % 3. clk -> tv_sec
+  \draw[mc arrow] (clk.south) -- node[left=2pt, sloped, anchor=south, font=\scriptsize]{\cfn{time}} ([xshift=0.35cm]tvsec.north west);
+
+  % 4. clk -> struct timespec 虚线顶边
+  \draw[mc dash arrow] (clk.south east) -- node[above=2pt, sloped, font=\scriptsize]{\cfn{timespec\_get}} (6.95, 2.05);
+
+  % 5. struct tm -> tv_sec
+  \draw[mc arrow] (tm.east) -- node[above=2pt, font=\scriptsize]{\cfn{timegm}}
+                               node[below=2pt, font=\scriptsize]{\cfn{mktime}} (tvsec.west);
+
+  % 6. tv_sec -> struct tm（明确从 time_t tv_sec 左下角出发，绕开 long tv_nsec）
+  \draw[mc arrow] ([yshift=1pt]tvsec.south west)
+    .. controls (4.15, -0.78) and (2.05, -0.78) ..
+    node[above=2pt, font=\scriptsize]{\cfn{gmtime\_r}}
+    node[below=2pt, font=\scriptsize]{\cfn{localtime\_r}}
+    (tm.south);
+
+  % 7. tv_sec -> double
+  \draw[mc arrow] (tvsec.east) -- node[above=2pt, pos=0.58, font=\scriptsize]{\cfn{difftime}} (dbl.west);
+
+  % 8. tv_nsec -> double（点划线，无标签）
+  \draw[mc dash arrow] (tvnsec.east) -- (dbl.south west);
+
+  % 图例
+  \draw[mc arrow] (8.6, 3.65) -- (9.3, 3.65);
+  \node[anchor=west, font=\scriptsize, text=McMuted] at (9.38, 3.65) {C 库直接转换};
+  \draw[mc dash arrow] (8.6, 3.22) -- (9.3, 3.22);
+  \node[anchor=west, font=\scriptsize, text=McMuted] at (9.38, 3.22) {纳秒精度路径};
+\end{tikzpicture}
+\end{document}

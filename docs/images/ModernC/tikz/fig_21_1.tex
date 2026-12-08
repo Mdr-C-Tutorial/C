@@ -1,0 +1,89 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{modernc_style}
+\begin{document}
+\begin{tikzpicture}[mc canvas, x=1.22cm, y=1.18cm]
+  % 图 21.1：通过原子对象同步的两个线程
+  \definecolor{ThRed}{HTML}{DC2626}
+  \definecolor{ThBlue}{HTML}{1D4ED8}
+
+  \tikzset{
+    opencirc/.style={circle, draw=McInk, line width=0.65pt, fill=white, minimum size=4.8pt, inner sep=0pt},
+    initcirc/.style={circle, draw=McInk, line width=0.75pt, fill=white, minimum size=13pt, inner sep=0pt, font=\ttfamily\scriptsize},
+    dashconn/.style={dashed, line width=0.6pt, color=McInk!85},
+  }
+
+  % 左侧泳道标签
+  \node[anchor=east, font=\footnotesize\bfseries, text=McInk] at (-0.25, 3.26) {线程 $B$};
+  \node[anchor=east, font=\scriptsize] at (-0.25, 1.75) {\ckw{\_Atomic}\ctt{(}\ckw{unsigned}\ctt{)} \cid{x}};
+  \node[anchor=east, font=\footnotesize\bfseries, text=McInk] at (-0.25, 0.00) {线程 $A$};
+
+  % 四条斜线状态信息条
+  % B 上方 (///, B 状态)
+  \draw[draw=McBorder, line width=0.45pt, pattern=north east lines, pattern color=ThRed!55]
+    (0.00, 3.26) rectangle (7.16, 3.45);
+  % B 下方 (\\\, A 状态)
+  \draw[draw=McBorder, line width=0.45pt, pattern=north west lines, pattern color=ThBlue!55]
+    (6.05, 3.07) rectangle (9.68, 3.26);
+  % A 下方 (\\\, A 状态)
+  \draw[draw=McBorder, line width=0.45pt, pattern=north west lines, pattern color=ThBlue!55]
+    (0.00, -0.19) rectangle (3.35, 0.00);
+  % A 上方 (///, B 状态)
+  \draw[draw=McBorder, line width=0.45pt, pattern=north east lines, pattern color=ThRed!55]
+    (7.92, 0.00) rectangle (9.90, 0.19);
+
+  % 线程 B (Y = 3.26, 红色)
+  \draw[ThRed, line width=0.95pt, -{Stealth[length=4.6pt,width=3.4pt]}] (0.00, 3.26) -- (0.10, 3.26);
+  \draw[ThRed, line width=0.95pt] (0.00, 3.26) -- (5.40, 3.26);
+  \draw[ThRed, line width=0.95pt, dotted] (5.40, 3.26) -- (6.00, 3.26);
+  \draw[ThRed, line width=0.95pt, -{Stealth[length=4.6pt,width=3.4pt]}] (6.00, 3.26) -- (9.82, 3.26);
+
+  % 线程 A (Y = 0.00, 蓝色)
+  \draw[ThBlue, line width=0.95pt, -{Stealth[length=4.6pt,width=3.4pt]}] (0.00, 0.00) -- (0.10, 0.00);
+  \draw[ThBlue, line width=0.95pt, -{Stealth[length=4.2pt,width=3.0pt]}] (0.00, 0.00) -- (0.99, 0.00);
+  \draw[ThBlue, line width=0.95pt, dotted] (0.99, 0.00) -- (1.96, 0.00);
+  \draw[ThBlue, line width=0.95pt, -{Stealth[length=4.6pt,width=3.4pt]}] (1.96, 0.00) -- (9.96, 0.00);
+
+  % 原子对象 x 粗横条 (Y = 1.75)
+  \draw[McInk,  line width=2.4pt] (0.78, 1.75) -- (1.66, 1.75);
+  \draw[ThBlue, line width=2.4pt] (1.66, 1.75) -- (4.00, 1.75);
+  \draw[McInk,  line width=2.4pt] (4.00, 1.75) -- (5.76, 1.75);
+  \draw[ThRed,  line width=2.4pt] (5.76, 1.75) -- (7.42, 1.75);
+  \draw[ThBlue, line width=2.4pt] (7.42, 1.75) -- (9.00, 1.75);
+  \draw[McInk,  line width=2.4pt] (9.00, 1.75) -- (10.00, 1.75);
+
+  % 各段取值标签
+  \foreach \x/\v in {1.26/11, 2.83/12, 4.88/31, 6.59/30, 8.21/5, 9.50/0} {
+    \node[above=3pt, font=\ttfamily\scriptsize, text=McInk] at (\x, 1.75) {\v};
+  }
+
+  % 虚线操作连接与标签（忠实保留 --x;）
+  \draw[dashconn] (0.99, 0.00) -- node[above=2pt, sloped, font=\scriptsize]{\ctt{++}\cid{x}\ctt{;}} (1.66, 1.75);
+  \draw[dashconn] (1.66, 1.75) -- (2.02, 0.00);
+
+  \draw[dashconn] (3.40, 0.00) -- node[above=2pt, sloped, font=\scriptsize]{\cid{x} \ctt{= 31;}} (4.00, 1.75);
+
+  \draw[dashconn] (5.40, 3.26) -- node[below=2pt, sloped, font=\scriptsize]{\ctt{--}\cid{x}\ctt{;}} (5.76, 1.75);
+  \draw[dashconn] (5.76, 1.75) -- (6.00, 3.26);
+
+  \draw[dashconn] (7.18, 3.26) -- node[below=2pt, sloped, font=\scriptsize]{\cid{x} \ctt{= 5;}} (7.42, 1.75);
+
+  % y = x; 从蓝色 5 段读取（不在 7.42 圆上）
+  \draw[dashconn] (7.67, 1.75) -- node[below=2pt, sloped, font=\scriptsize]{\cid{y} \ctt{=} \cid{x}\ctt{;}} (7.90, 0.00);
+
+  \draw[dashconn] (8.38, 0.00) -- node[above=2pt, sloped, font=\scriptsize]{\cid{x} \ctt{= 0;}} (9.00, 1.75);
+
+  % 初始大圆 + 5 个修改小圆
+  \node[initcirc] at (0.78, 1.75) {11};
+  \foreach \x in {1.66, 4.00, 5.76, 7.42, 9.00} {
+    \node[opencirc] at (\x, 1.75) {};
+  }
+
+  % 底部简洁图例
+  \draw[draw=McBorder, line width=0.4pt, pattern=north west lines, pattern color=ThBlue!55]
+    (0.0, -0.70) rectangle (0.65, -0.52);
+  \node[anchor=west, font=\scriptsize, text=McMuted] at (0.72, -0.61) {关于线程 $A$ 状态的信息};
+  \draw[draw=McBorder, line width=0.4pt, pattern=north east lines, pattern color=ThRed!55]
+    (3.9, -0.70) rectangle (4.55, -0.52);
+  \node[anchor=west, font=\scriptsize, text=McMuted] at (4.62, -0.61) {关于线程 $B$ 状态的信息};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,92 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{modernc_style}
+\begin{document}
+\begin{tikzpicture}[mc canvas]
+  % 4 个递归调用层级栈帧时间线：gcd2(18, 30)
+  \def\rh{0.36}   % 行高
+  \def\cw{2.55}   % 帧列宽
+  \def\gw{0.92}   % 箭头列宽
+
+  % 列中心与左右边界计算
+  \pgfmathsetmacro{\xzero}{0}
+  \pgfmathsetmacro{\xone}{\cw + \gw}
+  \pgfmathsetmacro{\xtwo}{2*(\cw + \gw)}
+  \pgfmathsetmacro{\xthree}{3*(\cw + \gw)}
+
+  % 帧背景矩形（按活跃行范围：y = -\row * \rh）
+  % L0: R1..R26
+  \fill[McBlueFill!55] (\xzero, 0) rectangle (\xzero+\cw, -26*\rh);
+  \draw[McBorder, line width=0.65pt] (\xzero, 0) -- (\xzero, -26*\rh) (\xzero+\cw, 0) -- (\xzero+\cw, -26*\rh);
+  \draw[McBorder, line width=0.65pt] (\xzero, 0) -- (\xzero+\cw, 0) (\xzero, -26*\rh) -- (\xzero+\cw, -26*\rh);
+
+  % L1: R7..R25
+  \fill[McGreenFill!60] (\xone, -6*\rh) rectangle (\xone+\cw, -25*\rh);
+  \draw[McBorder, line width=0.65pt] (\xone, -6*\rh) rectangle (\xone+\cw, -25*\rh);
+
+  % L2: R13..R24
+  \fill[McAmberFill!70] (\xtwo, -12*\rh) rectangle (\xtwo+\cw, -24*\rh);
+  \draw[McBorder, line width=0.65pt] (\xtwo, -12*\rh) rectangle (\xtwo+\cw, -24*\rh);
+
+  % L3: R19..R23
+  \fill[McPurpleFill!65] (\xthree, -18*\rh) rectangle (\xthree+\cw, -23*\rh);
+  \draw[McBorder, line width=0.65pt] (\xthree, -18*\rh) rectangle (\xthree+\cw, -23*\rh);
+
+  % 辅助宏：在第 col 列、第 row 行（1-based）居中写文本
+  \newcommand{\cell}[3]{%
+    \node[anchor=center, font=\footnotesize, inner sep=1pt] at ({#1 + \cw/2}, {-(#2 - 0.5)*\rh}) {#3};
+  }
+  \newcommand{\hdr}[3]{%
+    \fill[McAccentBlue!12] (#1, {-(#2-1)*\rh}) rectangle (#1+\cw, {-#2*\rh});
+    \draw[McSoftBorder, line width=0.4pt] (#1, {-#2*\rh}) -- (#1+\cw, {-#2*\rh});
+    \node[anchor=center, font=\footnotesize\bfseries, text=McInk] at ({#1 + \cw/2}, {-(#2 - 0.5)*\rh}) {#3};
+  }
+
+  % L0 内容
+  \hdr{\xzero}{1}{调用层级 0}
+  \cell{\xzero}{2}{\cid{a} \ctt{= 18}}
+  \cell{\xzero}{3}{\cid{b} \ctt{= 30}}
+  \cell{\xzero}{4}{\ctt{!}\cid{a} $\Longrightarrow$ \ckw{false}}
+  \cell{\xzero}{5}{\cid{r} \ctt{= 12}}
+  \cell{\xzero}{6}{\cid{gcd2}\ctt{(12, 18)}}
+  \cell{\xzero}{26}{\ckw{return} \ctt{6}}
+
+  % L1 内容
+  \hdr{\xone}{7}{调用层级 1}
+  \cell{\xone}{8}{\cid{a} \ctt{= 12}}
+  \cell{\xone}{9}{\cid{b} \ctt{= 18}}
+  \cell{\xone}{10}{\ctt{!}\cid{a} $\Longrightarrow$ \ckw{false}}
+  \cell{\xone}{11}{\cid{r} \ctt{= 6}}
+  \cell{\xone}{12}{\cid{gcd2}\ctt{(6, 12)}}
+  \cell{\xone}{25}{\ckw{return} \ctt{6}}
+
+  % L2 内容
+  \hdr{\xtwo}{13}{调用层级 2}
+  \cell{\xtwo}{14}{\cid{a} \ctt{= 6}}
+  \cell{\xtwo}{15}{\cid{b} \ctt{= 12}}
+  \cell{\xtwo}{16}{\ctt{!}\cid{a} $\Longrightarrow$ \ckw{false}}
+  \cell{\xtwo}{17}{\cid{r} \ctt{= 0}}
+  \cell{\xtwo}{18}{\cid{gcd2}\ctt{(0, 6)}}
+  \cell{\xtwo}{24}{\ckw{return} \ctt{6}}
+
+  % L3 内容
+  \hdr{\xthree}{19}{调用层级 3}
+  \cell{\xthree}{20}{\cid{a} \ctt{= 0}}
+  \cell{\xthree}{21}{\cid{b} \ctt{= 6}}
+  \cell{\xthree}{22}{\ctt{!}\cid{a} $\Longrightarrow$ \ckw{true}}
+  \cell{\xthree}{23}{\ckw{return} \ctt{6}}
+
+  % 调用箭头（向右）
+  \draw[mc arrow, color=McAccentBlue] (\xzero+\cw+0.04, {-5.5*\rh}) -- (\xone-0.04, {-6.4*\rh});
+  \draw[mc arrow, color=McAccentBlue] (\xone+\cw+0.04, {-11.5*\rh}) -- (\xtwo-0.04, {-12.4*\rh});
+  \draw[mc arrow, color=McAccentBlue] (\xtwo+\cw+0.04, {-17.5*\rh}) -- (\xthree-0.04, {-18.4*\rh});
+
+  % 返回箭头（向左，带返回值 6）
+  \draw[mc arrow, color=McStdFn] (\xthree-0.04, {-22.5*\rh}) -- node[above, font=\ttfamily\scriptsize, text=McStdFn, inner sep=1pt]{6} (\xtwo+\cw+0.04, {-22.5*\rh});
+  \draw[mc arrow, color=McStdFn] (\xtwo-0.04, {-23.5*\rh}) -- node[above, font=\ttfamily\scriptsize, text=McStdFn, inner sep=1pt]{6} (\xone+\cw+0.04, {-23.5*\rh});
+  \draw[mc arrow, color=McStdFn] (\xone-0.04, {-24.5*\rh}) -- node[above, font=\ttfamily\scriptsize, text=McStdFn, inner sep=1pt]{6} (\xzero+\cw+0.04, {-24.5*\rh});
+
+  % 左侧时间轴提示
+  \draw[->, color=McMuted, line width=0.7pt] (-0.38, -0.3) -- (-0.38, -25.4*\rh)
+    node[midway, rotate=90, above=2pt, font=\scriptsize, text=McMuted] {执行时间顺序};
+\end{tikzpicture}
+\end{document}

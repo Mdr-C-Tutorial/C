@@ -1,0 +1,49 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{modernc_style}
+\begin{document}
+\begin{tikzpicture}[mc canvas]
+  % 图 19.3：中断返回后的控制流（带矢量剪刀图标与交叉虚线环）
+  \tikzset{
+    flow/.style={line width=0.95pt, color=McInk, -{Stealth[length=5.5pt,width=4pt]}},
+  }
+
+  % 底部主执行线（中间留略宽缺口以免箭头簇拥）
+  \draw[flow] (0.0, 1.15) -- (0.10, 1.15);
+  \draw[flow] (0.0, 1.15) -- (5.50, 1.15);
+  \draw[flow] (6.00, 1.15) -- (6.18, 1.15);
+  \draw[flow] (6.00, 1.15) -- (11.5, 1.15);
+
+  % 矢量剪刀图标（开口向上指向中断断点）
+  \begin{scope}[shift={(5.75, 0.66)}, scale=0.34, color=McWarnRed]
+    % 两条交叉刀刃
+    \draw[line width=1.1pt, line cap=round] (-0.35, -0.45) -- (0.48, 1.02);
+    \draw[line width=1.1pt, line cap=round] (0.35, -0.45) -- (-0.48, 1.02);
+    % 枢轴小点
+    \fill (0, 0.18) circle (0.09);
+    % 两个手柄圆环
+    \draw[line width=1.0pt] (-0.50, -0.78) circle (0.32);
+    \draw[line width=1.0pt] (0.50, -0.78) circle (0.32);
+  \end{scope}
+  \node[font=\small\bfseries, text=McWarnRed] at (5.75, -0.06) {中断};
+
+  % 顶部信号处理程序执行线
+  \draw[flow] (3.15, 3.05) -- (3.30, 3.05);
+  \draw[flow] (3.15, 3.05) -- (8.55, 3.05);
+  \node[anchor=south west, font=\small\bfseries, text=McInk] at (3.25, 3.18) {信号处理程序};
+  \node[anchor=south east, font=\small] at (8.45, 3.18) {\ckw{return}};
+
+  % 交叉虚线 1：中断点 -> 向右绕腹 -> 交叉 -> 左绕进入信号处理程序
+  \draw[dashed, line width=0.82pt, color=McWarnRed, -{Stealth[length=4.5pt,width=3.4pt]}]
+    (5.52, 1.15)
+    .. controls (6.75, 1.15) and (6.85, 1.98) .. (5.85, 2.38)
+    .. controls (4.65, 2.68) and (3.25, 2.12) .. (2.45, 2.25)
+    .. controls (1.88, 2.34) and (1.92, 3.05) .. (3.12, 3.05);
+
+  % 交叉虚线 2：return -> 右绕 -> 交叉 -> 向左绕腹 -> 回到中断处
+  \draw[dashed, line width=0.82pt, color=McStdFn, -{Stealth[length=4.5pt,width=3.4pt]}]
+    (8.58, 3.05)
+    .. controls (9.62, 3.05) and (9.65, 2.34) .. (9.08, 2.25)
+    .. controls (8.25, 2.12) and (6.95, 2.68) .. (5.68, 2.38)
+    .. controls (4.68, 1.98) and (4.78, 1.15) .. (5.98, 1.15);
+\end{tikzpicture}
+\end{document}

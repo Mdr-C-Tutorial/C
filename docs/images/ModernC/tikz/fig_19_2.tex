@@ -1,0 +1,40 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{modernc_style}
+\begin{document}
+\begin{tikzpicture}[mc canvas]
+  % 图 19.2：setjmp 与 longjmp 的控制流
+  \tikzset{
+    flow/.style={line width=0.95pt, color=McInk, -{Stealth[length=5.5pt,width=4pt]}},
+  }
+
+  % 左侧进入线
+  \draw[flow] (0.0, 2.15) -- (0.12, 2.15);
+  \draw[flow] (0.0, 2.15) -- (4.58, 2.15);
+
+  % setjmp 黑色竖条
+  \fill[McInk, rounded corners=0.6pt] (4.62, 1.82) rectangle (4.84, 2.48);
+  \node[above left=2pt and -4pt, font=\small] at (4.73, 2.50) {\cfn{setjmp}};
+
+  % 分支返回值 1 / 0
+  \node[font=\ttfamily\scriptsize\bfseries, text=McInk] at (5.04, 2.38) {1};
+  \node[font=\ttfamily\scriptsize\bfseries, text=McInk] at (5.04, 1.92) {0};
+
+  % 上分支：特殊情况（约 +6.5°）
+  \draw[flow] (5.22, 2.38) -- (5.38, 2.40);
+  \draw[flow] (5.22, 2.38) -- (11.15, 3.06)
+    node[midway, above=3pt, sloped, font=\small\bfseries, text=McInk] {特殊情况};
+
+  % 下分支：正常执行（约 -6.5°）
+  \draw[flow] (5.22, 1.92) -- (5.38, 1.90);
+  \draw[flow] (5.22, 1.92) -- (11.05, 1.24)
+    node[midway, below=3pt, sloped, font=\small\bfseries, text=McInk] {正常执行}
+    node[pos=0.88, above=3pt, sloped, font=\small] {\cfn{longjmp}};
+
+  % 底部虚线回跳弧（从 longjmp 绕底回到 setjmp 左侧）
+  \draw[dashed, line width=0.88pt, color=McWarnRed, -{Stealth[length=5pt,width=3.8pt]}]
+    (11.08, 1.24)
+    .. controls (11.95, 1.12) and (11.95, -0.05) .. (10.35, 0.02)
+    .. controls (7.65, 0.14) and (4.45, 0.92) .. (4.05, 1.48)
+    .. controls (3.85, 1.76) and (4.10, 1.98) .. (4.58, 1.98);
+\end{tikzpicture}
+\end{document}

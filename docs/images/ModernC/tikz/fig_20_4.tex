@@ -1,0 +1,62 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{modernc_style}
+\begin{document}
+\begin{tikzpicture}[mc canvas, x=1.22cm, y=1.18cm]
+  % 图 20.4：B9-detach 五个线程的控制流（最后返回的线程执行 atexit 处理程序）
+  \tikzset{
+    tline/.style={line width=0.95pt, color=McInk, -{Stealth[length=4.8pt,width=3.6pt]}},
+    spawn/.style={dashed, line width=0.72pt, color=McAccentBlue, -{Stealth[length=3.8pt,width=2.8pt]}},
+    evt/.style={fill=McInk, rounded corners=0.4pt},
+  }
+
+  % 两条竖直点线界定 atexit 区间
+  \draw[dotted, line width=0.8pt, color=McMuted] (7.75, -0.22) -- (7.75, 3.45);
+  \draw[dotted, line width=0.8pt, color=McMuted] (10.00, -0.22) -- (10.00, 3.45);
+  \fill[McAmberFill!55] (7.76, -0.18) rectangle (9.99, 3.38);
+  \node[font=\footnotesize] at (8.88, 3.55) {\cfn{atexit}};
+
+  % 1. main (Y = 3.20)
+  \draw[tline] (0.00, 3.20) -- (0.12, 3.20);
+  \draw[tline] (0.00, 3.20) -- (6.31, 3.20);
+  \foreach \x in {0.84, 1.15, 1.40} {
+    \fill[evt] (\x-0.065, 3.07) rectangle (\x+0.065, 3.33);
+  }
+  \node[above=3pt, font=\scriptsize] at (1.15, 3.34) {\cfn{thrd\_create}};
+  \node[above=3pt, font=\footnotesize] at (3.60, 3.22) {\cfn{main}};
+  \node[above=3pt, font=\scriptsize] at (5.45, 3.22) {\cfn{thrd\_exit}};
+
+  % 2. input_thread (Y = 1.88) + dash-dotted B9_atexit
+  \draw[tline] (1.80, 1.88) -- (1.92, 1.88);
+  \draw[tline] (1.80, 1.88) -- (7.74, 1.88);
+  \node[above=2pt, font=\scriptsize] at (4.55, 1.90) {\cid{input\_thread}};
+  \node[above=2pt, font=\scriptsize] at (7.05, 1.90) {\ckw{return}};
+  \draw[dash pattern=on 4.5pt off 2pt on 1pt off 2pt, line width=0.95pt, color=McInk,
+        -{Stealth[length=4.8pt,width=3.6pt]}] (7.76, 1.88) -- (9.94, 1.88);
+  \node[above=2pt, font=\scriptsize] at (8.88, 1.90) {\cid{B9\_atexit}};
+
+  % 3. draw_thread (Y = 1.34)
+  \draw[tline] (1.55, 1.34) -- (1.67, 1.34);
+  \draw[tline] (1.55, 1.34) -- (7.30, 1.34);
+  \node[above=2pt, font=\scriptsize] at (4.25, 1.36) {\cid{draw\_thread}};
+  \node[above=2pt, font=\scriptsize] at (6.62, 1.36) {\ckw{return}};
+
+  % 4. update_thread (Y = 0.80)
+  \draw[tline] (1.21, 0.80) -- (1.33, 0.80);
+  \draw[tline] (1.21, 0.80) -- (6.61, 0.80);
+  \fill[evt] (1.58-0.065, 0.67) rectangle (1.58+0.065, 0.93);
+  \node[above=2pt, font=\scriptsize] at (3.85, 0.82) {\cid{update\_thread}};
+  \node[above=2pt, font=\scriptsize] at (5.95, 0.82) {\ckw{return}};
+
+  % 5. account_thread (Y = 0.00)
+  \draw[tline] (2.07, 0.00) -- (2.19, 0.00);
+  \draw[tline] (2.07, 0.00) -- (6.44, 0.00);
+  \node[above=2pt, font=\scriptsize] at (4.10, 0.02) {\cid{account\_thread}};
+  \node[above=2pt, font=\scriptsize] at (5.78, 0.02) {\ckw{return}};
+
+  % 4 条嵌套不交叉创建虚线
+  \draw[spawn] (0.84, 3.07) -- (0.84, 1.02) .. controls (0.84, 0.80) and (0.98, 0.80) .. (1.19, 0.80);
+  \draw[spawn] (1.15, 3.07) -- (1.15, 1.56) .. controls (1.15, 1.34) and (1.30, 1.34) .. (1.53, 1.34);
+  \draw[spawn] (1.40, 3.07) -- (1.40, 2.10) .. controls (1.40, 1.88) and (1.55, 1.88) .. (1.78, 1.88);
+  \draw[spawn] (1.58, 0.67) -- (1.58, 0.22) .. controls (1.58, 0.00) and (1.76, 0.00) .. (2.05, 0.00);
+\end{tikzpicture}
+\end{document}

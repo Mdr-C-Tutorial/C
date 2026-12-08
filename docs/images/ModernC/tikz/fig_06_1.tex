@@ -1,0 +1,85 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{modernc_style}
+\begin{document}
+\begin{tikzpicture}[mc canvas]
+  % 外框：struct person（留足顶部与右侧边距）
+  \draw[draw=McBorder, line width=0.8pt, fill=McBoxFill, rounded corners=2pt]
+    (0, 0) rectangle (12.8, 8.20);
+  \node[anchor=north west, font=\ttfamily\small] at (0.24, 7.98) {\ckw{struct} \cid{person}};
+
+  % 图例（右对齐锚定在框内，留足右边距）
+  \node[anchor=east, font=\scriptsize, text=McMuted] (legtxt) at (12.42, 7.66) {潜在填充字节（未指定值）};
+  \draw[mc pad] ([xshift=-0.78cm, yshift=-0.16cm]legtxt.west) rectangle ([xshift=-0.12cm, yshift=0.16cm]legtxt.west)
+    node[midway] {??};
+
+  % 1. .name 成员框
+  \node[anchor=south, font=\ttfamily\footnotesize] at (3.12, 7.12) {\cid{.name}};
+  \draw[draw=McBorder, line width=0.65pt, fill=white]
+    (0.40, 5.88) rectangle (5.84, 7.08);
+  \node[anchor=south, font=\ttfamily\scriptsize, text=McInk] at (1.60, 6.52) {[0]};
+  \draw[draw=McBorder, line width=0.5pt, fill=McBlueFill!45]
+    (0.70, 6.04) rectangle (2.50, 6.50) node[midway, font=\ttfamily\footnotesize] {\ckw{char} \ctt{??}};
+  \node[font=\small] at (3.12, 6.27) {$\cdots$};
+  \node[anchor=south, font=\ttfamily\scriptsize, text=McInk] at (4.64, 6.52) {[255]};
+  \draw[draw=McBorder, line width=0.5pt, fill=McBlueFill!45]
+    (3.74, 6.04) rectangle (5.54, 6.50) node[midway, font=\ttfamily\footnotesize] {\ckw{char} \ctt{??}};
+
+  % 独立填充 1
+  \draw[mc pad] (0.40, 5.32) rectangle (1.54, 5.70) node[midway] {??};
+
+  % 2. .bdate 成员框 (struct stardate)
+  \node[anchor=south, font=\ttfamily\footnotesize] at (6.30, 4.94) {\cid{.bdate}};
+  \draw[draw=McBorder, line width=0.7pt, fill=white]
+    (0.40, 0.78) rectangle (12.24, 4.90);
+  \node[anchor=north west, font=\ttfamily\footnotesize] at (0.58, 4.74) {\ckw{struct} \cid{stardate}};
+
+  % 2a. .date (struct tm)
+  \node[anchor=south, font=\ttfamily\scriptsize] at (6.24, 4.22) {\cid{.date}};
+  \draw[draw=McBorder, line width=0.55pt, fill=McPurpleFill!45]
+    (0.72, 3.04) rectangle (11.76, 4.18);
+  \node[anchor=west, font=\ttfamily\footnotesize] at (0.92, 3.42) {\ckw{struct} \ctag{tm}};
+
+  \node[anchor=south, font=\ttfamily\scriptsize] at (3.88, 3.68) {\ctag{.tm\_sec}};
+  \draw[draw=McBorder, line width=0.5pt, fill=white]
+    (3.00, 3.20) rectangle (4.76, 3.66) node[midway, font=\ttfamily\footnotesize] {\ckw{int} \ctt{??}};
+
+  \node[anchor=south, font=\ttfamily\scriptsize] at (5.64, 3.68) {\ctag{.tm\_min}};
+  \draw[draw=McBorder, line width=0.5pt, fill=white]
+    (4.76, 3.20) rectangle (6.52, 3.66) node[midway, font=\ttfamily\footnotesize] {\ckw{int} \ctt{??}};
+
+  \node at (7.30, 3.43) {$\cdots$};
+
+  \node[anchor=south, font=\ttfamily\scriptsize] at (9.08, 3.68) {\ctag{.tm\_isdst}};
+  \draw[draw=McBorder, line width=0.5pt, fill=white]
+    (8.08, 3.20) rectangle (10.08, 3.66) node[midway, font=\ttfamily\footnotesize] {\ckw{int} \ctt{??}};
+
+  % 内联填充 (.date 尾随)
+  \draw[mc pad] (10.08, 3.20) rectangle (11.28, 3.66) node[midway] {??};
+
+  % 独立填充 2
+  \draw[mc pad] (0.72, 2.52) rectangle (1.82, 2.88) node[midway] {??};
+
+  % 2b. .precision (struct timespec)
+  \node[anchor=south, font=\ttfamily\scriptsize] at (5.86, 2.26) {\cid{.precision}};
+  \draw[draw=McBorder, line width=0.55pt, fill=McPurpleFill!45]
+    (0.72, 1.28) rectangle (11.00, 2.22);
+  \node[anchor=west, font=\ttfamily\footnotesize] at (0.92, 1.62) {\ckw{struct} \ctag{timespec}};
+
+  \node[anchor=south, font=\ttfamily\scriptsize] at (5.18, 1.84) {\ctag{.tv\_sec}};
+  \draw[draw=McBorder, line width=0.5pt, fill=white]
+    (3.98, 1.40) rectangle (6.38, 1.82) node[midway, font=\ttfamily\footnotesize] {\cty{time\_t} \ctt{??}};
+
+  \node[anchor=south, font=\ttfamily\scriptsize] at (7.50, 1.84) {\ctag{.tv\_nsec}};
+  \draw[draw=McBorder, line width=0.5pt, fill=white]
+    (6.38, 1.40) rectangle (8.62, 1.82) node[midway, font=\ttfamily\footnotesize] {\ckw{long} \ctt{??}};
+
+  % 内联填充 (.precision 尾随)
+  \draw[mc pad] (8.62, 1.40) rectangle (9.82, 1.82) node[midway] {??};
+
+  % 独立填充 3（.bdate 尾部，与其他填充块等高）
+  \draw[mc pad] (0.72, 0.86) rectangle (1.82, 1.20) node[midway] {??};
+
+  % 独立填充 4（struct person 尾部）
+  \draw[mc pad] (0.40, 0.22) rectangle (1.54, 0.60) node[midway] {??};
+\end{tikzpicture}
+\end{document}

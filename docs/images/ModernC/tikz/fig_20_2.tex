@@ -1,0 +1,73 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{modernc_style}
+\begin{document}
+\begin{tikzpicture}[mc canvas]
+  % 图 20.2：B9 终端运行画面纯矢量重绘（78 列 x 28 行内框，精确 203 个活细胞 ⊙ + 1 个蓝色光标）
+  \def\cw{0.155}  % 列距 (78 * 0.155 = 12.09 cm)
+  \def\rh{0.285}  % 行距 (28 * 0.285 = 7.98 cm)
+  \pgfmathsetmacro{\boxw}{79.3*\cw}
+  \pgfmathsetmacro{\boxh}{29.6*\rh}
+
+  % 浅灰终端底色（无窗口标题栏）
+  \definecolor{B9Red}{RGB}{235,32,32}
+  \definecolor{B9Blue}{RGB}{55,65,245}
+  \fill[color=black!3] (-0.12, -0.72) rectangle (\boxw+0.20, \boxh+0.12);
+
+  % 鲜红矩形边框
+  \draw[draw=B9Red, line width=1.1pt]
+    (0, 0) rectangle (\boxw, \boxh);
+
+  % 203 个活细胞（空心圆 + 实心中心点 ⊙）
+  \newcommand{\cellrow}[2]{%
+    \foreach \c in {#2} {
+      \pgfmathsetmacro{\cx}{(\c + 0.82)*\cw}
+      \pgfmathsetmacro{\cy}{\boxh - (#1 + 0.82)*\rh}
+      \draw[draw=McInk!90, line width=0.42pt] (\cx, \cy) circle (0.068);
+      \fill[McInk!90] (\cx, \cy) circle (0.024);
+    }%
+  }
+
+  \cellrow{0}{54, 67, 68}
+  \cellrow{1}{55, 56, 57, 62, 63, 67, 68}
+  \cellrow{2}{42, 46, 47, 56, 60, 62, 64, 65, 68, 70}
+  \cellrow{3}{41, 45, 47, 69}
+  \cellrow{4}{0, 41, 45, 46, 47, 69, 77}
+  \cellrow{5}{0, 15, 42, 45, 46, 77}
+  \cellrow{6}{14, 16}
+  \cellrow{7}{14, 16, 43, 45}
+  \cellrow{8}{15, 42, 43, 44, 45}
+  \cellrow{9}{4, 5, 31, 40, 41, 42, 44}
+  \cellrow{10}{4, 5, 31, 38, 39}
+  \cellrow{11}{0, 1, 31, 39, 40, 42, 43}
+  \cellrow{12}{0, 1, 37, 38, 39, 40, 41, 42, 67, 68}
+  \cellrow{13}{37, 67, 68}
+  \cellrow{14}{37, 42}
+  \cellrow{15}{42, 43, 44}
+  \cellrow{16}{43, 44, 55, 56}
+  \cellrow{17}{38, 54, 57}
+  \cellrow{18}{37, 39, 53, 57, 64}
+  \cellrow{19}{40, 54, 55, 64}
+  \cellrow{20}{33, 34, 35, 40, 62, 64, 66}
+  \cellrow{21}{27, 28, 32, 33, 34, 35, 62, 64, 66, 67, 68}
+  \cellrow{22}{26, 27, 28, 32, 33, 35, 37, 38, 47, 54, 55, 56, 57, 61, 63, 64}
+  \cellrow{23}{25, 26, 27, 32, 33, 37, 38, 43, 47, 56, 58, 60, 61, 64}
+  \cellrow{24}{26, 36, 37, 38, 42, 43, 44, 45, 48, 52, 55, 56, 60, 65}
+  \cellrow{25}{24, 25, 36, 37, 40, 41, 57, 58, 60, 63, 64, 65, 66, 67, 70, 71}
+  \cellrow{26}{24, 40, 41, 44, 45, 53, 55, 57, 58, 60, 61, 64, 66, 67, 70, 71, 72}
+  \cellrow{27}{53, 54, 55, 58, 60, 66, 71}
+
+  % 蓝色光标位于 (r=21, c=20)
+  \pgfmathsetmacro{\curx}{(20 + 0.82)*\cw}
+  \pgfmathsetmacro{\cury}{\boxh - (21 + 0.82)*\rh}
+  \fill[B9Blue]
+    (\curx-0.062, \cury+0.072) -- (\curx+0.062, \cury+0.072)
+    .. controls (\curx+0.036, \cury+0.025) and (\curx+0.036, \cury-0.025) .. (\curx+0.062, \cury-0.072)
+    -- (\curx-0.062, \cury-0.072)
+    .. controls (\curx-0.036, \cury-0.025) and (\curx-0.036, \cury+0.025) .. cycle;
+
+  % 底部状态行（忠实保留原 B9 终端输出）
+  \node[anchor=west, font=\ttfamily\fontsize{8.2}{9.5}\selectfont, text=McInk, inner sep=0pt]
+    at (0.06, -0.36)
+    {20 FPS,\ \ \ 383 iterations,\ \ \ \ 74 birth9,\ \ \ 383 constellations,\ \ \ {\bfseries 5.18} quotient};
+\end{tikzpicture}
+\end{document}

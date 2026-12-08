@@ -1,0 +1,116 @@
+% ==============================================================================
+% 封面页与版权/许可说明页
+% ==============================================================================
+\begin{titlepage}
+  \thispagestyle{empty}
+  \begin{tikzpicture}[remember picture, overlay]
+    % 浅灰底纹与深蓝侧带
+    \fill[McNavy] (current page.north west) rectangle ([xshift=2.45cm]current page.south west);
+    \fill[McCrimson] ([xshift=2.45cm]current page.north west) rectangle ([xshift=2.72cm]current page.south west);
+    % 顶部装饰细线
+    \fill[McBlueBg] ([xshift=2.72cm]current page.north west) rectangle ([yshift=-5.8cm]current page.north east);
+    \draw[McRule, line width=0.6pt] ([xshift=2.72cm, yshift=-5.8cm]current page.north west) -- ([yshift=-5.8cm]current page.north east);
+
+    % 侧带竖排标语
+    \node[rotate=90, anchor=center, text=white!65!McBlueRule, font=\sffamily\footnotesize\bfseries]
+      at ([xshift=1.22cm, yshift=0cm]current page.west)
+      {ISO/IEC 9899:2024 \quad\textbullet\quad THIRD EDITION \quad\textbullet\quad C23 STANDARD};
+
+    % 右上角版本徽章
+    \node[anchor=north east, fill=McCrimson, text=white, rounded corners=2pt,
+          inner xsep=10pt, inner ysep=5pt, font=\sffamily\small\bfseries]
+      at ([xshift=-1.6cm, yshift=-1.6cm]current page.north east)
+      {第 3 版 \textbullet\ 面向 C23};
+
+    % 主标题区
+    \node[anchor=west, text=McMuted, font=\sffamily\normalsize\bfseries]
+      at ([xshift=4.0cm, yshift=-7.6cm]current page.north west)
+      {JENS GUSTEDT 著};
+
+    \node[anchor=west, text=McNavy, font=\sffamily\fontsize{48}{52}\selectfont\bfseries]
+      at ([xshift=3.95cm, yshift=-9.8cm]current page.north west)
+      {Modern C};
+
+    \node[anchor=west, text=McInk, font=\sffamily\fontsize{20}{26}\selectfont\bfseries]
+      at ([xshift=4.0cm, yshift=-11.6cm]current page.north west)
+      {中文学习译本};
+
+    \draw[McCrimson, line width=2.4pt]
+      ([xshift=4.0cm, yshift=-12.6cm]current page.north west) --
+      ([xshift=10.6cm, yshift=-12.6cm]current page.north west);
+
+    \node[anchor=west, text=McSlate, text width=13.5cm, font=\sffamily\normalsize]
+      at ([xshift=4.0cm, yshift=-13.8cm]current page.north west)
+      {从入门邂逅到原子访问与内存一致性：涵盖 C23 标准、26 幅 TikZ 矢量重绘插图、\\478 条核心要点汇总与全书交叉跳转索引};
+
+    % 四级路线卡片
+    \foreach \idx/\zh/\en/\bird/\xoff in {
+      0/邂逅/Encounter/喜鹊/4.0,
+      1/相识/Acquaintance/渡鸦/7.85,
+      2/相知/Cognition/欧亚松鸦/11.7,
+      3/深入/Experience/高山红嘴鸦/15.55
+    }{
+      \fill[McBlueBg, rounded corners=3pt, draw=McBlueRule, line width=0.6pt]
+        ([xshift=\xoff cm, yshift=-17.2cm]current page.north west)
+        rectangle ++(3.45cm, -2.55cm);
+      \fill[McNavy, rounded corners=1pt]
+        ([xshift=\xoff cm, yshift=-17.2cm]current page.north west)
+        rectangle ++(3.45cm, -0.32cm);
+      \pgfmathsetmacro{\xtxt}{\xoff + 0.25}
+      \node[anchor=north west, text=McCrimson, font=\sffamily\scriptsize\bfseries]
+        at ([xshift=\xtxt cm, yshift=-17.70cm]current page.north west) {LEVEL \idx};
+      \node[anchor=north west, text=McNavy, font=\sffamily\Large\bfseries]
+        at ([xshift=\xtxt cm, yshift=-18.18cm]current page.north west) {\zh};
+      \node[anchor=north west, text=McMuted, font=\sffamily\scriptsize]
+        at ([xshift=\xtxt cm, yshift=-19.00cm]current page.north west) {\en\ \textbullet\ \bird};
+    }
+
+    % 底部信息
+    \draw[McRule, line width=0.5pt]
+      ([xshift=4.0cm, yshift=3.4cm]current page.south west) --
+      ([xshift=-1.6cm, yshift=3.4cm]current page.south east);
+
+    \node[anchor=west, text=McSlate, text width=14.2cm, font=\sffamily\footnotesize]
+      at ([xshift=4.0cm, yshift=2.35cm]current page.south west)
+      {\textbf{梦猫大典（Mdr C Tutorial）} \quad|\quad 依据原书 2024 年 10 月 15 日定稿（\texttt{hal-02383654v2}）编译排版\\
+       XeLaTeX + TikZ 独立矢量排版本 \quad\textbullet\quad \textcolor{McCrimson}{仅供个人学习与研究参考，请勿用于商业或未经授权之公开再分发}};
+  \end{tikzpicture}
+\end{titlepage}
+
+% ---------- 版权与排版说明页 ----------
+\clearpage
+\thispagestyle{empty}
+\vspace*{\fill}
+\begin{tcolorbox}[
+  enhanced,
+  colback=McBlueBg,
+  colframe=McNavy!40!white,
+  arc=3pt,
+  boxrule=0.6pt,
+  left=14pt, right=14pt, top=12pt, bottom=12pt
+]
+  {\large\sffamily\bfseries\color{McNavy}书目与版权许可说明}\par
+  \vspace{0.6em}
+  \small
+  \begin{tabular}{@{}L{2.8cm}L{\dimexpr\linewidth-3.6cm\relax}@{}}
+    \textbf{原书名} & \textit{Modern C}（第 3 版，面向 ISO/IEC 9899:2024 / C23） \\
+    \textbf{原作者} & Jens Gustedt（INRIA；法国斯特拉斯堡 ICube 实验室） \\
+    \textbf{原稿定稿} & 2024 年 10 月 15 日（\texttt{hal-02383654v2}） \\
+    \textbf{原书版权} & © 2016—2024 Jens Gustedt，法国斯特拉斯堡 \\
+    \textbf{官方网站} & \url{https://gustedt.gitlabpages.inria.fr/modern-c/} \\
+    \textbf{排版方式} & 由仓库 Markdown 译稿与 26 份独立 TikZ 矢量源码自动生成（\texttt{XeLaTeX}） \\
+  \end{tabular}
+
+  \vspace{0.8em}
+  \begin{mcwarninner}[许可说明]
+    原书第 3 版电子稿（HAL 归档 \texttt{hal-02383654v2}）两处许可标注存在差异：HAL 封面页标注为 CC BY-NC 4.0，而原书版权页正文标注为 CC BY-NC-ND 4.0（禁止演绎），且正文内容与 Manning Publications 经授权出版的纸质版/电子版（ISBN 9781633437777）一致。在获得原作者与出版方明确许可前，本中文译本及生成的 PDF \textbf{仅供个人学习与研究参考}，请勿用于商业用途或未经授权的公开再分发。
+  \end{mcwarninner}
+
+  \vspace{0.5em}
+  {\footnotesize\color{McMuted}
+    \textbf{术语约定：}遵照 ISO C 标准与本仓库规范，C 语言语法语境中的 \textit{object} 统一译作“对象”（而非“变量”）。\\
+    \textbf{编译日期：}\today
+  }
+\end{tcolorbox}
+\vspace*{1.5cm}
+\clearpage

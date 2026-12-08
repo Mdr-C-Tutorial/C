@@ -1,0 +1,38 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{modernc_style}
+\begin{document}
+\begin{tikzpicture}[mc canvas]
+  % 图 19.1：函数调用的控制流（两条虚线 S 曲线背靠背不交叉）
+  \tikzset{
+    flow/.style={line width=0.95pt, color=McInk, -{Stealth[length=5.5pt,width=4pt]}},
+    jump/.style={line width=0.8pt, dashed, color=McAccentBlue},
+  }
+
+  % 底部主调方执行线（中间留小缺口）
+  \draw[flow] (0.0, 0.5) -- (0.08, 0.5);
+  \draw[line width=0.95pt, color=McInk] (0.0, 0.5) -- (5.55, 0.5);
+  \draw[flow] (5.95, 0.5) -- (6.10, 0.5);
+  \draw[flow] (5.95, 0.5) -- (11.5, 0.5);
+  \node[font=\small\bfseries, text=McInk] at (5.75, 0.08) {调用};
+
+  % 顶部被调函数执行线
+  \draw[flow] (3.1, 2.35) -- (3.25, 2.35);
+  \draw[flow] (3.1, 2.35) -- (8.4, 2.35);
+  \node[anchor=south west, font=\small\bfseries, text=McInk] at (3.20, 2.48) {函数};
+  \node[anchor=south east, font=\small] at (8.30, 2.48) {\ckw{return}};
+
+  % 左虚线：调用 -> 函数入口（不交叉）
+  \draw[jump, -{Stealth[length=4.5pt,width=3.4pt]}]
+    (5.55, 0.5)
+    .. controls (5.72, 0.5) and (5.68, 1.38) .. (4.95, 1.38)
+    -- (2.55, 1.38)
+    .. controls (1.92, 1.38) and (1.92, 2.35) .. (3.08, 2.35);
+
+  % 右虚线：return -> 调用后下一条指令（镜像，不交叉）
+  \draw[jump, color=McStdFn, -{Stealth[length=4.5pt,width=3.4pt]}]
+    (8.42, 2.35)
+    .. controls (9.58, 2.35) and (9.58, 1.38) .. (8.95, 1.38)
+    -- (6.55, 1.38)
+    .. controls (5.82, 1.38) and (5.78, 0.5) .. (5.95, 0.5);
+\end{tikzpicture}
+\end{document}

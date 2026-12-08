@@ -1,0 +1,74 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{modernc_style}
+\begin{document}
+\begin{tikzpicture}[mc canvas, x=1.22cm, y=1.10cm]
+  % 图 21.2：两个线程通过互斥量同步的三个临界区
+  \definecolor{ThRed}{HTML}{DC2626}
+  \definecolor{ThBlue}{HTML}{1D4ED8}
+
+  \tikzset{
+    opencirc/.style={circle, draw=McInk, line width=0.65pt, fill=white, minimum size=4.8pt, inner sep=0pt},
+    dashconn/.style={dashed, line width=0.6pt, color=McInk!85},
+  }
+
+  % 左侧泳道标签
+  \node[anchor=east, font=\footnotesize\bfseries, text=McInk] at (-0.25, 4.45) {输入线程};
+  \node[anchor=east, font=\scriptsize] at (-0.25, 2.25) {\cty{mtx\_t} \cid{mtx}};
+  \node[anchor=east, font=\footnotesize\bfseries, text=McInk] at (-0.25, 0.00) {计数线程};
+
+  % 三个斜线临界区条
+  \draw[draw=McBorder, line width=0.45pt, pattern=north west lines, pattern color=ThBlue!55]
+    (2.44, -0.19) rectangle (3.43, 0.00);
+  \node[font=\scriptsize] at (2.94, -0.44) {\cid{life\_account}\ctt{(}\cid{L}\ctt{)}};
+
+  \draw[draw=McBorder, line width=0.45pt, pattern=north east lines, pattern color=ThRed!55]
+    (4.45, 4.45) rectangle (7.21, 4.64);
+  \node[font=\scriptsize] at (5.83, 4.88) {\cid{life\_birth9}\ctt{(}\cid{L}\ctt{)}};
+
+  \draw[draw=McBorder, line width=0.45pt, pattern=north west lines, pattern color=ThBlue!55]
+    (7.95, -0.19) rectangle (9.79, 0.00);
+  \node[font=\scriptsize] at (8.87, -0.44) {\cid{life\_account}\ctt{(}\cid{L}\ctt{)}};
+
+  % 输入线程 (Y = 4.45, 红色)
+  \draw[ThRed, line width=0.95pt, -{Stealth[length=4.6pt,width=3.4pt]}] (0.00, 4.45) -- (0.10, 4.45);
+  \draw[ThRed, line width=0.95pt, -{Stealth[length=4.2pt,width=3.0pt]}] (0.00, 4.45) -- (2.72, 4.45);
+  \draw[ThRed, line width=0.95pt, dotted] (2.72, 4.45) -- (4.43, 4.45);
+  \node[font=\scriptsize] at (3.58, 4.72) {\cfn{mtx\_lock}\ctt{(\&}\cid{mtx}\ctt{)}};
+  \node[font=\scriptsize, text=McMuted] at (3.58, 4.18) {挂起};
+  \draw[ThRed, line width=0.95pt, -{Stealth[length=4.0pt,width=2.9pt]}] (4.43, 4.45) -- (4.55, 4.45);
+  \draw[ThRed, line width=0.95pt, -{Stealth[length=4.6pt,width=3.4pt]}] (4.43, 4.45) -- (9.85, 4.45);
+
+  % 计数线程 (Y = 0.00, 蓝色)
+  \draw[ThBlue, line width=0.95pt, -{Stealth[length=4.6pt,width=3.4pt]}] (0.00, 0.00) -- (0.10, 0.00);
+  \draw[ThBlue, line width=0.95pt, -{Stealth[length=4.2pt,width=3.0pt]}] (0.00, 0.00) -- (0.58, 0.00);
+  \draw[ThBlue, line width=0.95pt, dotted] (0.58, 0.00) -- (2.44, 0.00);
+  \node[font=\scriptsize] at (1.51, 0.25) {\cfn{mtx\_lock}\ctt{(\&}\cid{mtx}\ctt{)}};
+  \node[font=\scriptsize, text=McMuted] at (1.51, -0.26) {挂起};
+  \draw[ThBlue, line width=0.95pt, -{Stealth[length=4.2pt,width=3.0pt]}] (2.44, 0.00) -- (6.08, 0.00);
+  \draw[ThBlue, line width=0.95pt, dotted] (6.08, 0.00) -- (7.92, 0.00);
+  \node[font=\scriptsize] at (7.00, 0.25) {\cfn{mtx\_lock}\ctt{(\&}\cid{mtx}\ctt{)}};
+  \node[font=\scriptsize, text=McMuted] at (7.00, -0.26) {挂起};
+  \draw[ThBlue, line width=0.95pt, -{Stealth[length=4.6pt,width=3.4pt]}] (7.92, 0.00) -- (10.00, 0.00);
+
+  % mtx 粗横条 (Y = 2.25)
+  \draw[McInk,  line width=2.4pt] (0.00, 2.25) -- (1.66, 2.25);
+  \draw[ThBlue, line width=2.4pt] (1.66, 2.25) -- (4.02, 2.25);
+  \draw[McInk,  line width=2.4pt] (4.02, 2.25) -- (4.26, 2.25); % 微小可见黑色空闲间隙
+  \draw[ThRed,  line width=2.4pt] (4.26, 2.25) -- (7.44, 2.25);
+  \draw[ThBlue, line width=2.4pt] (7.60, 2.25) -- (9.86, 2.25); % 7.44 与 7.60 两圆相切无黑隙
+
+  % 虚线连接
+  \draw[dashconn] (0.58, 0.00) -- (1.66, 2.25) -- (2.44, 0.00);
+  \draw[dashconn] (2.72, 4.45) -- (3.08, 2.25); % 争用，无圆
+  \draw[dashconn] (4.26, 2.25) -- (4.43, 4.45);
+  \draw[dashconn] (3.43, 0.00) -- node[below=2pt, sloped, font=\scriptsize]{\cfn{mtx\_unlock}\ctt{(\&}\cid{mtx}\ctt{)}} (4.02, 2.25);
+  \draw[dashconn] (6.08, 0.00) -- (6.77, 2.25); % 争用，无圆
+  \draw[dashconn] (7.60, 2.25) -- (7.92, 0.00);
+  \draw[dashconn] (7.21, 4.45) -- node[above=2pt, sloped, font=\scriptsize]{\cfn{mtx\_unlock}\ctt{(\&}\cid{mtx}\ctt{)}} (7.44, 2.25);
+
+  % 5 个修改空心圆
+  \foreach \x in {1.66, 4.02, 4.26, 7.44, 7.60} {
+    \node[opencirc] at (\x, 2.25) {};
+  }
+\end{tikzpicture}
+\end{document}

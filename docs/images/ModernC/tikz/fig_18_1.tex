@@ -1,0 +1,147 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{modernc_style}
+\begin{document}
+\pgfdeclarelayer{clusters}
+\pgfsetlayers{background,clusters,main}
+\begin{tikzpicture}[mc canvas]
+  % 图 18.1：部分标准算术类型的向上转换（使用 positioning + fit 保证椭圆与聚类框绝不重叠或溢出）
+  \definecolor{ConvRed}{HTML}{DC2626}
+  \definecolor{ConvBlue}{HTML}{1D4ED8}
+  \definecolor{ConvGreen}{HTML}{15803D}
+  \definecolor{ConvGray}{HTML}{64748B}
+
+  \tikzset{
+    tnode/.style={
+      ellipse, draw=McBorder, line width=0.55pt, fill=white,
+      font=\ttfamily\fontsize{6.3}{7.2}\selectfont,
+      inner xsep=1.5pt, inner ysep=2.0pt, minimum height=0.46cm, text=McInk,
+    },
+    cbox/.style={
+      draw=McBorder, line width=0.65pt, rounded corners=2pt,
+    },
+    ctitle/.style={font=\scriptsize\bfseries, text=McMuted, inner xsep=3pt, inner ysep=1pt},
+    eblk/.style={-{Stealth[length=4.0pt,width=3.0pt]}, draw=McInk, line width=0.68pt},
+    ered/.style={-{Stealth[length=4.0pt,width=3.0pt]}, draw=ConvRed, line width=0.75pt},
+    eblu/.style={-{Stealth[length=4.0pt,width=3.0pt]}, draw=ConvBlue, line width=0.72pt},
+    egrn/.style={-{Stealth[length=3.8pt,width=2.8pt]}, draw=ConvGreen, line width=0.62pt},
+    egry/.style={-{Stealth[length=3.8pt,width=2.8pt]}, draw=ConvGray, line width=0.62pt},
+  }
+
+  % ---- 17 个类型椭圆（宽裕水平间距，保证每条箭头清晰可见） ----
+  % narrow (5)
+  \node[tnode] (bool)   at (0.55, 3.85) {bool};
+  \node[tnode] (uchar)  at (2.55, 4.50) {unsigned char};
+  \node[tnode] (schar)  at (2.55, 3.20) {signed char};
+  \node[tnode] (ushort) at (5.75, 4.50) {unsigned short};
+  \node[tnode] (sshort) at (5.75, 3.20) {signed short};
+
+  % wide (6)
+  \node[tnode] (uint)   at (9.25, 4.78) {unsigned};
+  \node[tnode] (sint)   at (9.25, 3.48) {signed};
+  \node[tnode] (ulong)  at (12.15, 4.78) {unsigned long};
+  \node[tnode] (slong)  at (12.15, 3.48) {signed long};
+  \node[tnode] (ullong) at (16.05, 4.78) {unsigned long long};
+  \node[tnode] (sllong) at (16.05, 3.48) {signed long long};
+
+  % real floating (3)
+  \node[tnode] (flt)    at (11.65, 1.80) {float};
+  \node[tnode] (dbl)    at (14.45, 1.80) {double};
+  \node[tnode] (ldbl)   at (17.55, 1.80) {long double};
+
+  % complex (3)
+  \node[tnode] (cflt)   at (13.60, 0.30) {complex float};
+  \node[tnode] (cdbl)   at (17.05, 0.30) {complex double};
+  \node[tnode] (cldbl)  at (21.25, 0.30) {complex long double};
+
+  % ---- 4 个聚类外框（置于独立 clusters 图层，位于白底之上、椭圆之下） ----
+  \begin{pgfonlayer}{clusters}
+    \node[draw=none, inner xsep=7pt, inner ysep=6pt,
+          fit=(bool)(uchar)(schar)(ushort)(sshort)] (cnarrow_raw) {};
+    \coordinate (cn_sw) at ([xshift=-2pt,yshift=-2pt]cnarrow_raw.south west);
+    \coordinate (cn_ne) at ([xshift=2pt,yshift=12pt]cnarrow_raw.north east);
+    \draw[cbox, fill=McBlueFill!35] (cn_sw) rectangle (cn_ne);
+    \node[ctitle, anchor=north, yshift=-1pt] at ($(cn_sw |- cn_ne)!0.5!(cn_ne)$) {窄整数（narrow）};
+
+    \node[draw=none, inner xsep=7pt, inner ysep=6pt,
+          fit=(uint)(sint)(ulong)(slong)(ullong)(sllong)] (cwide_raw) {};
+    \coordinate (cw_sw) at ([xshift=-2pt,yshift=-2pt]cwide_raw.south west);
+    \coordinate (cw_ne) at ([xshift=2pt,yshift=12pt]cwide_raw.north east);
+    \draw[cbox, fill=McGreenFill!30] (cw_sw) rectangle (cw_ne);
+    \node[ctitle, anchor=north, yshift=-1pt] at ($(cw_sw |- cw_ne)!0.5!(cw_ne)$) {宽整数（wide）};
+
+    \node[draw=none, inner xsep=8pt, inner ysep=6pt,
+          fit=(flt)(dbl)(ldbl)] (cflt_raw) {};
+    \coordinate (cf_sw) at ([xshift=-2pt,yshift=-2pt]cflt_raw.south west);
+    \coordinate (cf_ne) at ([xshift=2pt,yshift=12pt]cflt_raw.north east);
+    \draw[cbox, fill=McAmberFill!45] (cf_sw) rectangle (cf_ne);
+    \node[ctitle, anchor=north west, xshift=4pt, yshift=-1pt] at (cf_sw |- cf_ne) {实浮点（real floating）};
+
+    \node[draw=none, inner xsep=8pt, inner ysep=6pt,
+          fit=(cflt)(cdbl)(cldbl)] (ccplx_raw) {};
+    \coordinate (cc_sw) at ([xshift=-2pt,yshift=-2pt]ccplx_raw.south west);
+    \coordinate (cc_ne) at ([xshift=2pt,yshift=12pt]ccplx_raw.north east);
+    \draw[cbox, fill=McPurpleFill!45] (cc_sw) rectangle (cc_ne);
+    \node[ctitle, anchor=north east, xshift=-4pt, yshift=-1pt] at (cc_ne) {复浮点（complex）};
+  \end{pgfonlayer}
+
+  % ---- 黑色箭头（17 条，保值转换） ----
+  \draw[eblk] (bool) -- (uchar);
+  \draw[eblk] (bool) -- (schar);
+  \draw[eblk] (uchar) -- (ushort);
+  \draw[eblk] (schar) -- (sshort);
+  \draw[eblk] (ushort.east) -- ([yshift=2.2pt]uint.west);
+  \draw[eblk] (sshort.east) -- ([yshift=-2.2pt]sint.west);
+  \draw[eblk] (uint) -- (ulong);
+  \draw[eblk] (sint) -- (slong);
+  \draw[eblk] (ulong) -- (ullong);
+  \draw[eblk] (slong) -- (sllong);
+  \draw[eblk] ([yshift=-2.4pt]flt.east) -- ([yshift=-2.4pt]dbl.west);
+  \draw[eblk] (dbl) -- (ldbl);
+  \draw[eblk] (flt) -- (cflt);
+  \draw[eblk] (dbl) -- (cdbl);
+  \draw[eblk] (ldbl) -- (cldbl);
+  \draw[eblk] (cflt) -- (cdbl);
+  \draw[eblk] (cdbl) -- (cldbl);
+
+  % ---- 红色箭头（3 条，整数提升 / 默认实参提升） ----
+  \draw[ered] (cn_ne |- 0,4.45) -- ([yshift=-2.2pt]uint.west);
+  \draw[ered] (cn_ne |- 0,3.38) -- ([yshift=2.2pt]sint.west);
+  \draw[ered] ([yshift=2.4pt]flt.east) -- ([yshift=2.4pt]dbl.west);
+
+  % ---- 蓝色箭头（5 条，模 2^N 归约） ----
+  \draw[eblu] (schar) -- (uchar);
+  \draw[eblu] (sshort) -- (ushort);
+  \draw[eblu] (sint) -- (uint);
+  \draw[eblu] (slong) -- (ulong);
+  \draw[eblu] (sllong) -- (ullong);
+
+  % ---- 灰色带 ? 箭头（4 条，良定义性与平台相关） ----
+  \draw[egry] (uchar.south east) -- node[pos=0.48, above right=-2pt, font=\tiny\bfseries, text=ConvGray]{?} (sshort.north west);
+  \draw[egry] (ushort.south east) -- node[pos=0.50, fill=white, inner sep=0.6pt, font=\tiny\bfseries, text=ConvGray]{?} (sint.north west);
+  \draw[egry] (uint.south east) -- node[pos=0.48, above right=-2pt, font=\tiny\bfseries, text=ConvGray]{?} (slong.north west);
+  \draw[egry] (ulong.south east) -- node[pos=0.48, above right=-2pt, font=\tiny\bfseries, text=ConvGray]{?} (sllong.north west);
+
+  % ---- 绿色箭头（12 条，整数 -> 实浮点，裁剪在聚类框外） ----
+  % narrow 底边 -> real floating 左边（3 条，锚定到真实框底边）
+  \draw[egrn] (cn_sw -| 2.90,0) .. controls (5.4, 1.56) and (8.6, 1.52) .. (cf_sw |- 0,1.60);
+  \draw[egrn] (cn_sw -| 4.35,0) .. controls (6.4, 1.78) and (9.0, 1.74) .. (cf_sw |- 0,1.78);
+  \draw[egrn] (cn_sw -| 6.15,0) .. controls (7.6, 2.02) and (9.4, 1.96) .. (cf_sw |- 0,1.96);
+  % wide 左下底边 -> real floating 左边（3 条）
+  \draw[egrn] (cw_sw -| 8.95,0) .. controls (9.45, 2.28) and (10.1, 2.14) .. (cf_sw |- 0,2.10);
+  \draw[egrn] (cw_sw -| 9.55,0) .. controls (9.95, 2.44) and (10.35, 2.30) .. (cf_sw |- 0,2.24);
+  \draw[egrn] (cw_sw -| 10.15,0) .. controls (10.40, 2.60) and (10.65, 2.44) .. (cf_sw |- 0,2.38);
+  % wide 底边 -> real floating 顶边（6 条，避开左上角实浮点标题）
+  \foreach \x in {14.25, 14.70, 15.15, 15.85, 16.45, 17.05} {
+    \draw[egrn] (cw_sw -| \x,0) -- (cf_ne -| {\x+0.12},0);
+  }
+
+  % ---- 左下角图例 ----
+  \begin{scope}[shift={(0.05, 0.12)}, font=\scriptsize, text=McInk]
+    \draw[eblk] (0.0, 0.88) -- (0.68, 0.88); \node[anchor=west] at (0.76, 0.88) {保值转换};
+    \draw[ered] (0.0, 0.48) -- (0.68, 0.48); \node[anchor=west] at (0.76, 0.48) {整数提升 / 默认实参转换};
+    \draw[eblu] (0.0, 0.08) -- (0.68, 0.08); \node[anchor=west] at (0.76, 0.08) {模 $2^N$ 归约（有符号 $\to$ 无符号）};
+    \draw[egry] (5.2, 0.88) -- node[above=-2pt, font=\tiny\bfseries, text=ConvGray]{?} (5.88, 0.88); \node[anchor=west] at (5.96, 0.88) {良定义性依赖平台};
+    \draw[egrn] (5.2, 0.48) -- (5.88, 0.48); \node[anchor=west] at (5.96, 0.48) {整数 $\to$ 浮点（可能损失精度）};
+  \end{scope}
+\end{tikzpicture}
+\end{document}
